@@ -12,6 +12,13 @@ Course material for SAP BW / BEx practitioners moving to Looker on Google Cloud.
 | `Lecture/webapp/` | "The LookML Trail": an interactive course (8 lessons) plus the notes, slides and lab in one page |
 | `Lecture/tools/` | The scripts that generate the deck, the notes and the web app's content |
 
+## Web app online
+
+**https://dhnguyends.github.io/bex_to_looker/**
+
+GitHub Pages publishes `Lecture/webapp` through `.github/workflows/pages.yml` on every push that changes it.
+One-time setup: Settings → Pages → Build and deployment → Source: **GitHub Actions**.
+
 ## Run the web app locally
 
 The page loads `content.json`, so serve the folder instead of opening the file:
