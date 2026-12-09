@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The LookML Trail</title>
+<meta name="claude:search" content="An interactive course of eight short lessons that takes students from SAP BW and BEx to Looker's LookML semantic layer. At each stop the learner makes a guess, plays with a small machine until it surprises them, reads the plain-words explanation, sees the LookML fix and the real number from a lab database, then explains it back without jargon. It looks like a survey map with a magenta route linking the stops. Also a guided tutorial, explorable explanation or learning path about joins, fanout, ratios, averages, stock, distinct counts, hierarchies and time zones. It also holds the full course material: the 75-minute lecture notes with a table of contents, the 29-slide deck with speaker notes and keyboard navigation, and a 12-exercise lab where each exercise shows the open-source solution (DuckDB + Apache Superset) side by side with the Google Cloud solution (BigQuery + Looker LookML), with a file browser and a downloadable lab kit.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&family=Overpass+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: a patient teacher talking, curious and plain, never slick
+   IDEA a survey map of a walking trail: eight stops, a magenta route, contour lines, a legend panel
+   PICTURE the trail map on the home view; in each lesson the working machine on the bench is the picture
+   COLOUR land paper #fbfbf2, sea #bfe3ee, contour brown #a8551b, ink #13242e, route magenta #d6127e; night #0d1c24
+   TYPE Overpass 800 for titles and figures, Overpass for talk, Overpass Mono for LookML
+   LAYOUT home: legend panel left, map right, stop cards below; lesson: talk left, sticky bench right; phone stacks title, bench, talk */
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf2,#0d1c24);--ink:light-dark(#13242e,#e4edf1);--muted:light-dark(#4b5c66,#9fb3bd);--sea:light-dark(#bfe3ee,#153847);--seaink:light-dark(#0f3a4a,#cfe9f2);--route:light-dark(#d6127e,#ff5aa8);--contour:light-dark(#a8551b,#d6904f);--card:light-dark(#ffffff,#122833);--line:light-dark(#dcd8c3,#26424f);--good:light-dark(#11734f,#5ad6a4);--goodbg:light-dark(#e2f4ea,#123a2c);--warnbg:light-dark(#fbe9da,#3b2716);--tint:light-dark(#fdf0f6,#2a1a26)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Overpass,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.6vw,50px)}
+h2{font-size:clamp(22px,2.6vw,28px)}
+h3{font-size:18px;letter-spacing:-.01em}
+p{margin:0 0 .8em}
+a{color:var(--route)}
+code,pre{font-family:"Overpass Mono",Consolas,monospace}
+code{font-size:.9em;overflow-wrap:anywhere}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--route);outline-offset:2px}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--sea);color:var(--seaink);padding-block:12px;position:sticky;top:0;z-index:5}
+.top .wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:19px;color:inherit;text-decoration:none;letter-spacing:-.01em;margin-right:auto}
+.prog{display:flex;align-items:center;gap:10px;font-size:15px}
+.pips{display:flex;gap:4px}
+.pips i{width:14px;height:14px;border-radius:50%;border:2px solid var(--route);display:block}
+.pips i.on{background:var(--route)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 18px;border-radius:999px;border:2px solid var(--route);background:var(--route);color:#fff;font-weight:600;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--route)}
+.btn.quiet{border-color:var(--line);background:transparent;color:var(--ink);font-weight:400}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.home{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:end;margin-bottom:clamp(18px,2.5vw,28px)}
+.legend{display:flex;flex-direction:column;gap:6px}
+.legend .lead{font-size:18px}
+.legend ul{list-style:none;padding:0;margin:4px 0 12px;display:flex;flex-wrap:wrap;gap:8px 22px}
+.legend li{display:grid;grid-template-columns:22px auto;gap:8px;align-items:start;font-size:15px}
+.legend li b{display:block}
+.key{width:18px;height:18px;border-radius:50%;margin-top:3px;border:3px solid var(--route)}
+.key.f{background:var(--route)}
+.key.l{border-style:dashed;border-color:var(--muted)}
+.fig{position:relative;min-height:340px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.map{height:420px;border-radius:14px;overflow:hidden;background:var(--bg);border:1px solid var(--line)}
+.map svg text{paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round;font:600 14px Overpass,sans-serif;fill:var(--ink)}
+.map .stop{cursor:pointer}
+.map .stop:focus-visible circle.o{stroke:var(--ink);stroke-width:4}
+.pulse{animation:pulse 1.8s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(2.1)}}
+@media (prefers-reduced-motion:reduce){.pulse{animation:none;opacity:0}}
+.stops{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.stopcard{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;min-height:150px}
+.stopcard .n{display:flex;justify-content:space-between;color:var(--muted);font-size:14px}
+.stopcard.done .n b{color:var(--good)}
+.stopcard p{margin:0;color:var(--muted);font-size:15px}
+.stopcard.locked{opacity:.7}
+.how{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.how div{border-top:3px solid var(--route);padding-top:10px}
+.how p{color:var(--muted);font-size:15px;margin:4px 0 0}
+.lhead .wrap{display:grid;gap:10px}
+.crumbs{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:15px;color:var(--muted)}
+.chip{display:inline-block;padding:2px 12px;border-radius:999px;background:var(--sea);color:var(--seaink);font-size:14px;font-weight:600}
+.lesson{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:clamp(18px,3vw,40px);align-items:start}
+.talk{display:grid;gap:14px}
+.bench{position:sticky;top:76px;max-height:calc(100svh - 92px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;animation:rise .35s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.step{animation:none}}
+.step .who{font-size:14px;color:var(--muted);margin-bottom:6px;font-weight:600}
+.step.aha{background:var(--tint);border-color:var(--route)}
+.step.aha .who{color:var(--route)}
+.step.real{background:var(--sea);color:var(--seaink);border-color:transparent}
+.step.real .who{color:inherit}
+.step .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.opts{display:grid;gap:8px;margin-top:8px}
+.opt{text-align:left;min-height:44px;padding:10px 14px;border-radius:10px;border:2px solid var(--line);background:transparent}
+.opt:hover{border-color:var(--route)}
+.opt.pick{border-color:var(--route);background:var(--tint)}
+.opt.right{border-color:var(--good);background:var(--goodbg)}
+.say-back{margin-top:10px;padding:12px 14px;border-left:4px solid var(--route);background:var(--bg);border-radius:0 10px 10px 0}
+.goal{display:flex;gap:10px;align-items:center;padding:10px 14px;border-radius:10px;background:var(--bg);border:1px dashed var(--line);margin-top:6px}
+.goal.met{border:2px solid var(--good);background:var(--goodbg)}
+.goal b{white-space:nowrap}
+.codebox{position:relative;margin-top:8px}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:14px;line-height:1.5;overflow-x:auto;margin:0}
+.copy{position:absolute;top:6px;right:6px;min-height:36px;padding:4px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:14px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:10px;margin-top:10px}
+.figs div{background:color-mix(in srgb,var(--bg) 70%,transparent);border-radius:10px;padding:10px 12px}
+.figs b{display:block;font-size:clamp(20px,2.4vw,26px);font-weight:800;white-space:nowrap;letter-spacing:-.01em}
+.figs span{font-size:14px;line-height:1.35;display:block}
+textarea{width:100%;min-height:120px;font:16px/1.5 Overpass,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:10px 12px;resize:vertical}
+.jargon{font-size:15px;color:var(--muted);margin-top:6px}
+.jargon mark{background:var(--warnbg);color:var(--ink);border-radius:4px;padding:0 4px}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:8px}
+.toybar{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.toybar span{font-size:14px;color:var(--muted)}
+.ro{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin-top:14px}
+.ro div{border-radius:10px;padding:10px 12px;background:var(--bg);border:1px solid var(--line)}
+.ro b{display:block;font-size:clamp(24px,3vw,32px);font-weight:800;line-height:1.1;white-space:nowrap}
+.ro span{font-size:14px;color:var(--muted);line-height:1.3;display:block}
+.ro .bad b{color:var(--contour)}
+.ro .ok b{color:var(--good)}
+.mask{display:inline-block;min-width:3.2em;border:2px dashed var(--line);border-radius:8px;color:var(--muted);text-align:center;font-size:22px}
+.hint{font-size:14px;color:var(--muted);margin-top:10px}
+.ord{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.ord .items{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+.item{font-size:14px;padding:3px 10px;border-radius:999px;background:var(--sea);color:var(--seaink);white-space:nowrap}
+.item.dup{background:var(--warnbg);color:var(--ink)}
+.stepper{display:flex;align-items:center;gap:6px}
+.stepper button,.mini{width:44px;height:44px;border-radius:10px;border:2px solid var(--line);background:var(--bg);font-size:20px;font-weight:800}
+.switch{display:flex;gap:12px;align-items:center;margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--bg);border:1px solid var(--line);cursor:pointer}
+.switch input{width:22px;height:22px;accent-color:var(--route);flex:none}
+.bars{display:grid;gap:8px;margin-top:12px}
+.brow{display:grid;grid-template-columns:8.5em minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.btrack{height:22px;border-radius:6px;background:var(--bg);border:1px solid var(--line);overflow:hidden;display:flex}
+.bfill{height:100%;background:var(--sea)}
+.bfill.p{background:var(--route)}
+.bfill.c{background:var(--contour);opacity:.55}
+.brow output{white-space:nowrap;font-weight:600}
+.rng{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4.6em;gap:10px;align-items:center;margin-top:10px;font-size:15px}
+.rng output{text-align:right;font-weight:600;white-space:nowrap}
+input[type=range]{width:100%;height:44px;accent-color:var(--route);margin:0}
+.tg{width:100%;border-collapse:separate;border-spacing:6px}
+.tg th{font-size:14px;font-weight:600;color:var(--muted);text-align:left}
+.tg td button{width:100%;min-height:50px;border-radius:10px;border:2px solid var(--line);background:var(--bg);font-size:14px;line-height:1.2}
+.tg td button.a1{background:var(--sea);color:var(--seaink);border-color:transparent}
+.tg td button.a2{background:var(--route);color:#fff;border-color:transparent}
+.tanks{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;height:150px;align-items:end;margin-top:6px}
+.tank{position:relative;height:100%;border:2px solid var(--line);border-top:0;border-radius:0 0 8px 8px;display:flex;align-items:flex-end;overflow:hidden}
+.tank i{display:block;width:100%;background:var(--sea);border-top:3px solid var(--seaink)}
+.tank span{position:absolute;top:4px;left:0;right:0;text-align:center;font-size:13px;font-weight:600}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center;font-size:13px;color:var(--muted)}
+.flows{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center;font-size:13px;font-weight:600}
+.dots{display:grid;grid-template-columns:4.2em repeat(8,minmax(0,1fr));gap:5px;align-items:center}
+.dots .h{font-size:13px;color:var(--muted);text-align:center}
+.dot{aspect-ratio:1;width:100%;max-width:44px;min-height:30px;justify-self:center;border-radius:50%;border:2px dashed var(--line);background:transparent;font-size:12px;font-weight:800;padding:0}
+.dot.on{border:2px solid transparent;background:var(--route);color:#fff}
+.dot.q{border-style:solid;border-color:var(--route);color:var(--route);cursor:default}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.seg button{min-height:44px;padding:6px 14px;border-radius:999px;border:2px solid var(--line);background:var(--bg)}
+.seg button.on{border-color:var(--route);background:var(--route);color:#fff}
+.tree{list-style:none;margin:6px 0 0;padding:0;font-size:15px}
+.tree ul{list-style:none;margin:0;padding-left:22px;border-left:2px solid var(--line)}
+.tree li{padding:3px 0 3px 10px;position:relative}
+.tree li::before{content:"";position:absolute;left:-22px;top:15px;width:26px;border-top:2px solid var(--line)}
+.tree>li::before{display:none}
+.leaf{font-weight:600}
+.leaf.uk{color:var(--route)}
+.flat{width:100%;border-collapse:collapse;font-size:14px;margin-top:12px}
+.flat th,.flat td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+.flat td.num,.flat th.num{text-align:right;white-space:nowrap}
+.flat .blank{color:var(--muted);font-style:italic}
+.flat tr.hot td{background:var(--tint)}
+.clocks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.clock{border-radius:12px;padding:12px 14px;background:var(--bg);border:1px solid var(--line)}
+.clock b{display:block;font-size:clamp(24px,3vw,30px);font-weight:800;white-space:nowrap}
+.clock em{font-style:normal;display:inline-block;margin-top:4px;padding:2px 10px;border-radius:999px;font-weight:600;font-size:14px}
+.jan{background:var(--sea);color:var(--seaink)}
+.feb{background:var(--route);color:#fff}
+.tl{margin-top:14px;display:grid;gap:6px}
+.tlrow{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:8px;align-items:center;font-size:13px}
+.tlbar{position:relative;height:28px;border-radius:6px;overflow:hidden;display:flex}
+.tlbar i{display:block;height:100%}
+.ticks{position:relative;height:1.4em;font-size:12px;color:var(--muted);margin:0 14px}
+.ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.tlmark{position:absolute;top:-4px;bottom:-4px;width:4px;margin-left:-2px;background:var(--ink);border-radius:2px}
+.match{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.match div{display:grid;gap:8px;align-content:start}
+.match button{text-align:left;min-height:48px;padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);font-size:15px;line-height:1.3}
+.match button.sel{border-color:var(--route);background:var(--tint)}
+.match button.done{border-color:var(--good);background:var(--goodbg);cursor:default}
+.match code{font-size:13px}
+#benchgoal{margin-top:14px;display:grid;gap:10px}
+#benchgoal:empty{display:none}
+.backtalk{display:none}
+@media (max-width:900px){.backtalk{display:inline-flex}}
+.msg{min-height:1.5em;font-size:15px;margin-top:10px;color:var(--muted)}
+.foot{color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+/* course material: nav, notes, slides, lab */
+.nav{display:flex;gap:2px;flex-wrap:wrap}
+.nav a{color:inherit;text-decoration:none;font-weight:600;font-size:15px;padding:6px 12px;border-radius:999px;min-height:40px;display:inline-flex;align-items:center}
+.nav a:hover{background:color-mix(in srgb,var(--seaink) 12%,transparent)}
+.nav a[aria-current=page]{background:var(--seaink);color:var(--sea)}
+.dlbtn{display:none!important}
+body.candl .dlbtn{display:inline-flex!important}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:15px;z-index:9;max-width:calc(100vw - 32px)}
+.toast:empty{display:none}
+.phead{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;justify-content:space-between}
+.phead .acts{display:flex;flex-wrap:wrap;gap:10px}
+.lead{color:var(--muted)}
+.prose{max-width:48rem}
+.prose h2{margin:1.7em 0 .5em}
+.prose h3{margin:1.4em 0 .4em}
+.prose h4{font-size:16px;margin:1.1em 0 .3em}
+.prose ul,.prose ol{padding-left:1.3em;margin:0 0 .9em}
+.prose li{margin-bottom:.3em}
+.prose pre{margin:0 0 1em}
+.prose table,.nt{border-collapse:collapse;width:100%;font-size:15px;margin:.4em 0 1em}
+.prose th,.prose td,.nt th,.nt td{text-align:left;vertical-align:top;padding:7px 10px;border-bottom:1px solid var(--line)}
+.prose th,.nt th{font-size:14px;color:var(--muted);font-weight:600}
+.prose hr{border:0;border-top:1px solid var(--line);margin:1.5em 0}
+.scroll{overflow-x:auto}
+.ntitle{font-size:clamp(32px,4.6vw,50px);margin-bottom:.2em}
+.prose .sub{font-size:clamp(19px,2.2vw,23px);font-weight:600;margin-bottom:.3em}
+.callout{border-radius:12px;padding:14px 16px;margin:0 0 1em;border:1px solid var(--line);background:var(--card)}
+.callout.keymsg{background:var(--sea);color:var(--seaink);border-color:transparent}
+.callout.check{background:var(--tint);border-color:var(--route)}
+.callout.warn{background:var(--warnbg);border-color:transparent}
+.callout>b{display:block;margin-bottom:4px}
+.callout>:last-child{margin-bottom:0}
+.meta{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:var(--muted)}
+.doc{display:grid;grid-template-columns:16rem minmax(0,1fr);gap:clamp(20px,3vw,48px);align-items:start}
+.toc{position:sticky;top:84px;max-height:calc(100svh - 100px);overflow:auto;font-size:14px}
+.toc summary{font-weight:800;cursor:pointer;min-height:40px;display:flex;align-items:center}
+.toc nav{border-left:3px solid var(--route);padding-left:12px}
+.toc a{display:block;color:var(--ink);text-decoration:none;padding:5px 0;line-height:1.3}
+.toc a:hover{color:var(--route)}
+.toc a.l2{padding-left:12px;color:var(--muted)}
+.deck{display:grid;grid-template-columns:minmax(0,1fr) 21rem;gap:clamp(16px,2.5vw,32px);align-items:start}
+.stage img{width:100%;height:auto;aspect-ratio:16/9;display:block;border-radius:10px;border:1px solid var(--line);background:#fff}
+.sbar{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+.sbar .count{margin-right:auto;color:var(--muted);font-size:15px}
+.snotes{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;font-size:15px}
+.snotes h2{font-size:20px;margin:4px 0 10px}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.thumbs a{display:block;text-decoration:none;color:var(--muted);font-size:13px;line-height:1.3}
+.thumbs img{width:100%;height:auto;aspect-ratio:16/9;border-radius:6px;border:2px solid var(--line);display:block;margin-bottom:4px;background:#fff}
+.thumbs a[aria-current=true] img{border-color:var(--route)}
+.thumbs a[aria-current=true]{color:var(--route);font-weight:600}
+.stacks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.stackcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;border-top:6px solid var(--seaink);display:flex;flex-direction:column;gap:8px}
+.stackcard.g,.side.g{border-top-color:var(--route)}
+.stackcard ol{padding-left:1.3em;margin:0}
+.stackcard li{font-size:15px;margin-bottom:4px}
+.tag{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0}
+.extop{display:grid;grid-template-columns:minmax(0,1fr) 18rem;gap:clamp(18px,3vw,40px);align-items:start}
+.seealso{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;font-size:15px}
+.seealso ul{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:8px}
+.solhead{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;margin:28px 0 14px;padding-top:20px;border-top:1px solid var(--line)}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+.duohead{display:flex;flex-direction:column;padding:10px 14px;border-radius:12px;background:var(--sea);color:var(--seaink)}
+.duohead.g{background:var(--route);color:#fff}
+.duohead.g .tag{color:inherit;opacity:.85}
+.duohead .tag{color:inherit}
+.duohead b{font-size:20px;font-weight:800}
+.rowh{grid-column:1/-1;margin-top:12px}
+.side{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;border-top:5px solid var(--seaink)}
+.side ol{padding-left:1.3em;margin:6px 0 0}
+.side li{margin-bottom:6px;font-size:15px}
+.side .tag{margin-bottom:8px}
+.side .tag+.tag{margin-top:16px}
+pre.tall{max-height:460px;overflow:auto}
+.diff{grid-column:1/-1;background:var(--tint);border:1px solid var(--route);border-radius:14px;padding:16px 20px;margin-top:6px}
+.diff b{color:var(--route)}
+.diff p{margin:4px 0 0}
+.more{display:flex;flex-wrap:wrap;gap:6px 18px;margin:12px 0 0;font-size:15px}
+.step.real .more a{color:inherit;font-weight:600}
+.files{display:grid;grid-template-columns:18rem minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+.flist{position:sticky;top:84px;max-height:calc(100svh - 100px);overflow:auto;font-size:14px}
+.flist summary{font-weight:800;cursor:pointer;min-height:40px;display:flex;align-items:center}
+.flist h4{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:14px 0 4px}
+.flist a{display:block;padding:5px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-family:"Overpass Mono",Consolas,monospace;font-size:13px;overflow-wrap:anywhere}
+.flist a[aria-current=page]{background:var(--sea);color:var(--seaink);font-weight:600}
+@media (max-width:900px){.home{grid-template-columns:minmax(0,1fr)}.lesson{grid-template-columns:minmax(0,1fr)}.bench{position:static;max-height:none}.how{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .doc,.deck,.stacks,.extop,.files,.duo{grid-template-columns:minmax(0,1fr)}.toc,.flist{position:static;max-height:none}.duohead{display:none}}
+@media (max-width:600px){.map{height:640px}.nav{order:3;width:100%}html{scroll-padding-top:120px}}
+@media (max-width:600px){body{font-size:16px}.prog .lbl{display:none}.brow{grid-template-columns:6.5em minmax(0,1fr) auto}.rng{grid-template-columns:5.5em minmax(0,1fr) 4.2em}.match{grid-template-columns:minmax(0,1fr)}.dots{grid-template-columns:3.2em repeat(8,minmax(0,1fr));gap:3px}.how{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="top band"><div class="wrap">
+  <a class="brand" href="#map">The LookML Trail</a>
+  <nav class="nav" aria-label="Sections"><a href="#map" data-nav="map">Trail</a><a href="#notes" data-nav="notes">Notes</a><a href="#slides" data-nav="slides">Slides</a><a href="#lab" data-nav="lab">Lab</a></nav>
+  <div class="prog"><span class="lbl" id="proglbl">0 of 8 stops</span><span class="pips" id="pips"></span></div>
+</div></header>
+<main id="app"><section class="band"><div class="wrap"><h1>The LookML Trail</h1><p>Eight short walks from SAP BEx to Looker, one guess and one surprise at a time.</p></div></section></main>
+<footer class="band foot"><div class="wrap">Built for the lecture "From BEx to LookML". The figures in the "In the lab" cards come from the course's DuckDB lab database (25,000 orders, deterministic): run the lab and you will get the same numbers. The Notes, Slides and Lab sections hold the full lecture material. Your progress and notes stay in this browser only.</div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+{
+const KEY = 'lookml-trail-v1';
+const blank = () => ({done: {}, cur: {}, guess: {}, check: {}, toy: {}, say: {}, open: {}, lab: {}});
+let S = blank();
+const $ = s => document.querySelector(s);
+const fmt = (n, d = 0) => Number(n).toLocaleString('en-US', {minimumFractionDigits: d, maximumFractionDigits: d});
+const pct = (x, d = 1) => fmt(x * 100, d) + ' %';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+const mask = '<span class="mask">?</span>';
+
+/* ------------------------------------------------------------------ machines on the bench */
+const T = {};
+
+T.fanout = {
+  name: 'The shop’s three orders',
+  init: () => ({lines: [3, 1, 2], pk: false}),
+  ship: [10, 6, 8],
+  calc(st) { const truth = this.ship.reduce((a, b) => a + b, 0); const joined = this.ship.reduce((a, s, i) => a + s * st.lines[i], 0); return {truth, joined}; },
+  view(st, rev) {
+    const {truth, joined} = this.calc(st);
+    const ords = this.ship.map((s, i) => `<div class="ord"><div><b>Order ${1001 + i}</b><br><span class="hint">courier paid ${fmt(s, 2)}</span></div>
+      <div class="stepper"><button data-a="minus" data-i="${i}" aria-label="Remove an item from order ${1001 + i}">−</button><span>${st.lines[i]} item${st.lines[i] > 1 ? 's' : ''}</span><button data-a="plus" data-i="${i}" aria-label="Add an item to order ${1001 + i}">+</button></div>
+      <div class="items">${Array.from({length: st.lines[i]}, (_, k) => `<span class="item ${k ? 'dup' : ''}">item ${k + 1}: shipping ${fmt(s, 2)}</span>`).join('')}</div></div>`).join('');
+    const mx = Math.max(joined, truth);
+    const bar = (lbl, v, cls) => `<div class="brow"><span>${lbl}</span><div class="btrack"><i class="bfill ${cls}" style="width:${rev ? v / mx * 100 : 0}%"></i></div><output>${rev ? fmt(v, 2) : '?'}</output></div>`;
+    return `${ords}<p class="hint">After the join there is one row per item. Amber rows carry a copy of the order’s shipping.</p>
+      <div class="bars">${bar('What you paid', truth, '')}${bar('SUM after join', joined, 'c')}${st.pk ? bar('Looker, with key', truth, 'p') : ''}</div>
+      <label class="switch"><input type="checkbox" id="fan-pk" data-a="pk" ${st.pk ? 'checked' : ''}><span><b>orders has a primary key</b><br><span class="hint">Tell Looker: each order is exactly one row in <code>orders</code>.</span></span></label>
+      <div class="ro"><div class="ok"><b>${fmt(truth, 2)}</b><span>what the couriers were paid</span></div><div class="bad"><b>${rev ? fmt(joined, 2) : mask}</b><span>SUM(shipping) after the join</span></div><div><b>${rev ? '× ' + fmt(joined / truth, 2) : mask}</b><span>how much too big</span></div></div>`;
+  },
+  on(e, st) {
+    const a = e.target.closest('[data-a]'); if (!a) return false;
+    if (a.dataset.a === 'pk') { if (e.type !== 'click') return false; st.pk = a.checked; return true; }
+    if (e.type !== 'click') return false;
+    const i = +a.dataset.i;
+    st.lines[i] = Math.max(1, Math.min(5, st.lines[i] + (a.dataset.a === 'plus' ? 1 : -1)));
+    return true;
+  },
+  goals: {double: st => { const c = T.fanout.calc(st); return c.joined === 2 * c.truth; }, pk: st => st.pk},
+  solve: {double: st => { st.lines = [2, 2, 2]; }, pk: st => { st.pk = true; }}
+};
+
+T.margins = {
+  name: 'Two sales today',
+  init: () => ({a: 100, b: 100}),
+  calc(st) { const pa = st.a * .8, pb = st.b * .1; return {avg: .45, day: (pa + pb) / (st.a + st.b), pa, pb}; },
+  view(st, rev) {
+    const c = this.calc(st), mx = Math.max(st.a, st.b, 1), tot = st.a + st.b;
+    const row = (lbl, r, p, scale) => `<div class="brow"><span>${lbl}</span><div class="btrack"><i class="bfill p" style="width:${p / scale * 100}%"></i><i class="bfill c" style="width:${(r - p) / scale * 100}%"></i></div><output>${fmt(r)}</output></div>`;
+    return {ctl: `<div class="rng"><label for="m-a">Socks</label><input type="range" id="m-a" data-a="a" min="10" max="500" step="10" value="${st.a}"><output>${fmt(st.a)}</output></div>
+      <div class="rng"><label for="m-b">Laptop</label><input type="range" id="m-b" data-a="b" min="10" max="2000" step="10" value="${st.b}"><output>${fmt(st.b)}</output></div>`, out: `
+      <p class="hint">Sliders set each sale’s revenue. Socks earn an 80 % margin, the laptop 10 %. Magenta is profit, brown is cost.</p>
+      <div class="bars">${row('Socks', st.a, c.pa, tot)}${row('Laptop', st.b, c.pb, tot)}${row('The whole day', tot, c.pa + c.pb, tot)}</div>
+      <div class="ro"><div class="bad"><b>${pct(c.avg)}</b><span>average of the two margins</span></div><div class="ok"><b>${rev ? pct(c.day) : mask}</b><span>the day: total profit ÷ total revenue</span></div><div><b>${rev ? fmt(Math.abs(c.avg - c.day) * 100, 1) + ' pts' : mask}</b><span>gap between the two</span></div></div>
+      ${rev && Math.abs(c.avg - c.day) < .001 ? '<p class="hint">Equal sizes, so the two answers agree. Now make the sales different sizes.</p>' : ''}`};
+  },
+  on(e, st) { const a = e.target.closest('[data-a]'); if (!a || e.type !== 'input') return false; st[a.dataset.a] = +a.value; a.nextElementSibling.textContent = fmt(a.value); return true; },
+  goals: {gap: st => { const c = T.margins.calc(st); return c.avg - c.day > .25; }},
+  solve: {gap: st => { st.a = 50; st.b = 1000; }}
+};
+
+T.perwhat = {
+  name: 'Three customers, four months',
+  init: () => ({g: [[1, 1, 0, 1], [2, 0, 0, 1], [0, 1, 1, 0]]}),
+  who: [['Ana', 40], ['Ben', 120], ['Chen', 75]], months: ['Jan', 'Feb', 'Mar', 'Apr'],
+  calc(st) {
+    let rev = 0, orders = 0, active = 0;
+    st.g.forEach((r, i) => r.forEach(n => { rev += n * this.who[i][1]; orders += n; if (n) active++; }));
+    return {rev, orders, active, cells: 12};
+  },
+  view(st, rev) {
+    const c = this.calc(st);
+    const cell = (n, i, j) => `<button data-a="cell" data-i="${i}" data-j="${j}" class="${n ? 'a' + n : ''}" aria-label="${this.who[i][0]} ${this.months[j]}: ${n} orders">${n ? n + ' order' + (n > 1 ? 's' : '') + '<br>' + fmt(n * this.who[i][1]) : '–'}</button>`;
+    const rows = st.g.map((r, i) => `<tr><th>${this.who[i][0]}<br><span class="hint">${fmt(this.who[i][1])} an order</span></th>${r.map((n, j) => `<td>${cell(n, i, j)}</td>`).join('')}</tr>`).join('');
+    const per = [['per order', c.rev / c.orders, `${fmt(c.rev)} ÷ ${c.orders} orders`],
+      ['per customer per calendar month', c.rev / 12, `${fmt(c.rev)} ÷ (3 customers × 4 months)`],
+      ['per active customer-month', c.rev / c.active, `${fmt(c.rev)} ÷ ${c.active} months they bought`]];
+    const mx = Math.max(...per.map(p => p[1] || 0), 1);
+    return `<div class="scroll"><table class="tg"><thead><tr><th></th>${this.months.map(m => `<th>${m}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
+      <p class="hint">Click a month to cycle 0, 1 or 2 orders.</p>
+      <div class="bars">${per.map(p => `<div class="brow"><span>${p[0]}</span><div class="btrack"><i class="bfill p" style="width:${rev && c.orders ? p[1] / mx * 100 : 0}%"></i></div><output>${rev && c.orders ? fmt(p[1], 2) : '?'}</output></div><div class="hint" style="margin:-4px 0 4px">${rev ? p[2] : ''}</div>`).join('')}</div>
+      <div class="ro"><div><b>${fmt(c.rev)}</b><span>money in, every time</span></div><div><b>${c.active} of 12</b><span>customer-months with a purchase</span></div></div>`;
+  },
+  on(e, st) { const a = e.target.closest('[data-a="cell"]'); if (!a || e.type !== 'click') return false; const i = +a.dataset.i, j = +a.dataset.j; st.g[i][j] = (st.g[i][j] + 1) % 3; return true; },
+  goals: {half: st => { const c = T.perwhat.calc(st); return c.orders > 0 && c.active === 6; }},
+  solve: {half: st => { st.g = [[1, 1, 0, 0], [2, 0, 1, 0], [0, 1, 0, 1]]; }}
+};
+
+T.bathtub = {
+  name: 'One warehouse, one week',
+  init: () => ({lv: [100, 100, 100, 100, 100, 100, 100]}),
+  days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+  calc(st) { const sum = st.lv.reduce((a, b) => a + b, 0); return {sum, close: st.lv[6], avg: sum / 7, flows: st.lv.map((v, i) => v - (i ? st.lv[i - 1] : 100))}; },
+  view(st, rev) {
+    const c = this.calc(st);
+    return {pre: `<div class="tanks">${st.lv.map(v => `<div class="tank"><i style="height:${v / 200 * 100}%"></i><span>${v}</span></div>`).join('')}</div>
+      <div class="days">${this.days.map(d => `<span>${d}</span>`).join('')}</div>
+      <div class="flows" aria-label="Daily movements">${c.flows.map(f => `<span style="color:${f < 0 ? 'var(--contour)' : 'var(--good)'}">${f > 0 ? '+' : ''}${f}</span>`).join('')}</div>
+      <p class="hint">Top: boxes on the shelf each evening (the level). Bottom row: boxes in minus boxes out that day (the flow). The week started with 100.</p>`,
+      ctl: st.lv.map((v, i) => `<div class="rng"><label for="b-${i}">${this.days[i]}</label><input type="range" id="b-${i}" data-a="lv" data-i="${i}" min="0" max="200" step="10" value="${v}"><output>${v}</output></div>`).join(''),
+      out: `<div class="ro"><div class="bad"><b>${rev ? fmt(c.sum) : mask}</b><span>daily stock, summed</span></div><div class="ok"><b>${fmt(c.close)}</b><span>closing stock (Sunday)</span></div><div class="ok"><b>${fmt(c.avg, 1)}</b><span>average daily stock</span></div><div><b>${c.close - 100 > 0 ? '+' : ''}${c.close - 100}</b><span>movements, summed (= closing − 100)</span></div></div>`};
+  },
+  on(e, st) { const a = e.target.closest('[data-a="lv"]'); if (!a || e.type !== 'input') return false; st.lv[+a.dataset.i] = +a.value; a.nextElementSibling.textContent = a.value; return true; },
+  goals: {big: st => { const c = T.bathtub.calc(st); return c.sum > 1000 && c.close < 50; }},
+  solve: {big: st => { st.lv = [200, 200, 180, 160, 150, 120, 40]; }}
+};
+
+T.faces = {
+  name: 'Who bought, month by month',
+  init: () => ({m: [[1, 1, 1, 1, 1, 0, 0, 0], [1, 1, 1, 0, 0, 1, 1, 0], [1, 1, 0, 1, 1, 0, 0, 1]]}),
+  who: ['Ana', 'Ben', 'Chen', 'Dara', 'Eli', 'Fay', 'Gus', 'Hana'], months: ['Jan', 'Feb', 'Mar'],
+  calc(st) { const per = st.m.map(r => r.reduce((a, b) => a + b, 0)); const any = this.who.map((_, k) => st.m.some(r => r[k])); return {per, sum: per.reduce((a, b) => a + b, 0), distinct: any.filter(Boolean).length, any}; },
+  view(st, rev) {
+    const c = this.calc(st);
+    const head = `<span></span>${this.who.map(w => `<span class="h">${w}</span>`).join('')}`;
+    const rows = st.m.map((r, i) => `<b style="font-size:14px">${this.months[i]} <span class="hint">${c.per[i]}</span></b>${r.map((on, k) => `<button class="dot ${on ? 'on' : ''}" data-a="dot" data-i="${i}" data-k="${k}" aria-pressed="${!!on}" aria-label="${this.who[k]} bought in ${this.months[i]}">${on ? this.who[k][0] : ''}</button>`).join('')}`).join('');
+    const q = `<b style="font-size:14px">Quarter</b>${c.any.map((on, k) => `<span class="dot ${on && rev ? 'q' : ''}" style="display:grid;place-items:center">${on && rev ? this.who[k][0] : ''}</span>`).join('')}`;
+    return `<div class="dots">${head}${rows}${q}</div>
+      <p class="hint">Click a circle to say that customer bought in that month. The last row shows who bought at least once this quarter.</p>
+      <div class="ro"><div class="bad"><b>${fmt(c.sum)}</b><span>${c.per.join(' + ')}: months added up</span></div><div class="ok"><b>${rev ? fmt(c.distinct) : mask}</b><span>different people this quarter</span></div></div>`;
+  },
+  on(e, st) { const a = e.target.closest('[data-a="dot"]'); if (!a || e.type !== 'click') return false; const i = +a.dataset.i, k = +a.dataset.k; st.m[i][k] = st.m[i][k] ? 0 : 1; return true; },
+  goals: {triple: st => { const c = T.faces.calc(st); return c.distinct > 0 && c.sum === 3 * c.distinct; }},
+  solve: {triple: st => { st.m = [0, 1, 2].map(() => [1, 1, 1, 0, 0, 0, 0, 0]); }}
+};
+
+T.trees = {
+  name: 'EMEA, flattened into columns',
+  init: () => ({fill: 'empty'}),
+  rows: [['DACH', 'Germany', 818296.84], ['Western Europe', 'France', 398914.78], ['Western Europe', 'Spain', 395633.13], ['United Kingdom', null, 676730.43]],
+  view(st, rev) {
+    const l4 = r => r[1] !== null ? esc(r[1]) : st.fill === 'repeat' ? 'United Kingdom' : st.fill === 'other' ? 'Other' : '<span class="blank">(empty)</span>';
+    const tot = this.rows.reduce((a, r) => a + r[2], 0);
+    const note = {empty: 'A row with no name and 676,730.43 of revenue. Drill into it and you find nothing.', other: '“Other” what? A whole country is hiding behind a word.', repeat: 'Every row is a real place, and level 3 still adds up.'}[st.fill];
+    return `<ul class="tree"><li>Global Sales<ul><li>EMEA<ul><li>DACH<ul><li class="leaf">Germany</li></ul></li><li>Western Europe<ul><li class="leaf">France</li><li class="leaf">Spain</li></ul></li><li class="leaf uk">United Kingdom <span class="hint">(no level 4 below it)</span></li></ul></li></ul></li></ul>
+      <div class="seg" role="group" aria-label="What level 4 says for the UK">${[['empty', 'Leave it empty'], ['repeat', 'Repeat the name'], ['other', 'Write “Other”']].map(o => `<button data-a="fill" data-v="${o[0]}" class="${st.fill === o[0] ? 'on' : ''}" aria-pressed="${st.fill === o[0]}">${o[1]}</button>`).join('')}</div>
+      <div class="scroll"><table class="flat"><thead><tr><th>level_2</th><th>level_3</th><th>level_4</th><th class="num">Revenue 2025</th></tr></thead><tbody>
+      ${this.rows.map(r => `<tr class="${r[1] === null ? 'hot' : ''}"><td>EMEA</td><td>${esc(r[0])}</td><td>${l4(r)}</td><td class="num">${rev ? fmt(r[2], 2) : '?'}</td></tr>`).join('')}
+      <tr><td colspan="3"><b>EMEA total</b></td><td class="num"><b>${rev ? fmt(tot, 2) : '?'}</b></td></tr></tbody></table></div>
+      <p class="hint" style="font-size:15px">${rev ? note : 'Make your guess first, then try each option.'}</p>`;
+  },
+  on(e, st) { const a = e.target.closest('[data-a="fill"]'); if (!a || e.type !== 'click') return false; st.fill = a.dataset.v; return true; },
+  goals: {fill: st => st.fill === 'repeat'},
+  solve: {fill: st => { st.fill = 'repeat'; }}
+};
+
+T.midnight = {
+  name: 'One order, two clocks',
+  init: () => ({t: 1320}),
+  lab(min) { const d = min >= 1440 ? 1 : 31, mo = min >= 1440 ? 'Feb' : 'Jan', m = min % 1440; return {txt: `${d} ${mo} ${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`, mo}; },
+  view(st, rev) {
+    const u = this.lab(st.t), c = this.lab(st.t + 60), lo = 1260, span = 300;
+    const pos = (st.t - lo) / span * 100;
+    const band = cut => `<i class="jan" style="width:${cut}%"></i><i class="feb" style="width:${100 - cut}%"></i>`;
+    const mname = m => m === 'Jan' ? 'January' : 'February';
+    return {pre: `<div class="clocks"><div class="clock"><span class="hint">Data lake, UTC</span><b>${u.txt}</b><em class="${u.mo.toLowerCase()}">${mname(u.mo)}</em></div>
+      <div class="clock"><span class="hint">BW in Frankfurt, UTC+1</span><b>${rev ? c.txt : mask}</b>${rev ? `<em class="${c.mo.toLowerCase()}">${mname(c.mo)}</em>` : ''}</div></div>`,
+      ctl: `<div class="rng"><label for="mid-t">Order time (UTC)</label><input type="range" id="mid-t" data-a="t" min="1260" max="1545" step="15" value="${st.t}"><output>${u.txt.slice(-5)}</output></div>`,
+      out: `<div class="tl"><div class="tlrow"><span>UTC calendar</span><div class="tlbar">${band(60)}<b class="tlmark" style="left:${pos}%"></b></div></div>
+      <div class="tlrow"><span>BW calendar</span><div class="tlbar">${rev ? band(40) : '<i style="width:100%;background:var(--line)"></i>'}<b class="tlmark" style="left:${pos}%"></b></div></div>
+      <div class="tlrow"><span></span><div class="ticks">${['21:00', '22:00', '23:00', '00:00', '01:00', '02:00'].map((h, k) => `<span style="left:${k * 20}%">${h}</span>`).join('')}</div></div></div>
+      <p class="hint">Blue is January, magenta February. The black mark is the order. Times along the bottom are UTC.</p>`};
+  },
+  on(e, st) { const a = e.target.closest('[data-a="t"]'); if (!a || e.type !== 'input') return false; st.t = +a.value; a.nextElementSibling.textContent = this.lab(st.t).txt.slice(-5); return true; },
+  goals: {split: st => st.t >= 1380 && st.t < 1440},
+  solve: {split: st => { st.t = 1410; }}
+};
+
+T.once = {
+  name: 'Match each trap to its fix',
+  init: () => ({sel: null, ok: {}, last: ''}),
+  traps: ['Shipping counted once per item', 'Margins averaged line by line', '“Per month” without saying per what', 'Daily stock added up over a week', 'Monthly customer counts added up', 'The UK vanishes from level 4', 'Orders land in the wrong month at midnight'],
+  fixes: ['<code>primary_key</code> + the right <code>relationship</code>', '<code>type: number</code> over two sums', 'A PDT at customer × month', 'Closing measure filtered on <code>is_period_end</code>', '<code>count_distinct</code> on the detail rows', 'Fill level 4 down from level 3', 'A <code>posting_date_cet</code> dimension, plus a test'],
+  order: [3, 0, 5, 1, 6, 2, 4],
+  view(st) {
+    const n = Object.keys(st.ok).length;
+    return `<div class="match"><div>${this.traps.map((t, i) => `<button data-a="trap" data-i="${i}" class="${st.ok[i] ? 'done' : st.sel === i ? 'sel' : ''}" aria-pressed="${st.sel === i}">${t}</button>`).join('')}</div>
+      <div>${this.order.map(i => `<button data-a="fix" data-i="${i}" class="${st.ok[i] ? 'done' : ''}">${this.fixes[i]}</button>`).join('')}</div></div>
+      <p class="msg" aria-live="polite">${st.last || 'Click a trap on the left, then the fix on the right.'}</p>
+      <div class="ro"><div class="ok"><b>${n} of 7</b><span>traps defused, once, in the model</span></div></div>`;
+  },
+  on(e, st) {
+    const a = e.target.closest('[data-a]'); if (!a || e.type !== 'click') return false;
+    const i = +a.dataset.i;
+    if (a.dataset.a === 'trap') { if (!st.ok[i]) { st.sel = i; st.last = ''; } return true; }
+    if (st.sel === null) { st.last = 'Pick a trap first, on the left.'; return true; }
+    if (i === st.sel) { st.ok[i] = true; st.last = 'Yes. That one is fixed for every report from now on.'; st.sel = null; }
+    else st.last = 'Not that one. Ask yourself which question the fix answers.';
+    return true;
+  },
+  goals: {all: st => Object.keys(st.ok).length === 7},
+  solve: {all: st => { for (let i = 0; i < 7; i++) st.ok[i] = true; st.sel = null; st.last = 'All seven, filled in for you.'; }}
+};
+
+/* ------------------------------------------------------------------ the eight stops */
+const L = [
+ {id: 'fanout', short: 'Shipping grows', title: 'Why did the shipping bill grow?', bw: 'CompositeProvider joins', toy: 'fanout', teaser: 'A join that copies a number, and a SUM that believes every copy.', steps: [
+  {t: 'say', p: 'Let’s not start with definitions. Let’s start with a shop. Three orders went out this week, and you paid the courier for each one: 10, 6 and 8. What did shipping cost you? Twenty-four. Nobody needs a computer for that.<br><br>Now we ask the computer, in a perfectly reasonable way. We also want revenue per item, so we join each order to the items in it. Then we add up the shipping column.'},
+  {t: 'predict', q: 'What does SUM(shipping) give after the join?', opts: ['24, of course. Adding is adding.', 'More than 24', 'Less than 24', 'An error message'], ok: 1, after: 'Look at the bench. With the items we started with, it says 52. No error, no warning, and it looks exactly as believable as 24. That’s what makes it dangerous. Somebody will put 52 in a board pack.'},
+  {t: 'play', goal: 'double', p: 'Don’t take my word for why. Play with it. Add and remove items with the + and − buttons and watch the wrong total move.', task: 'Make the wrong total exactly twice the right one.'},
+  {t: 'aha', p: 'There it is. The join doesn’t know that shipping belongs to the <i>order</i>. It copies the order’s 10 onto every item row, and SUM, being an honest fellow, adds every copy. When every order has two items, every courier fee is counted twice.<br><br>So nothing is broken. We asked a question about orders at the level of items. The wrong answer is the right one multiplied by the number of items, and that’s all there is to it.'},
+  {t: 'play', goal: 'pk', p: 'How do you stop it? You could add up shipping on the orders first and join afterwards. Or you can tell the machine one small fact and let it do that for you.', task: 'Switch on “orders has a primary key”.'},
+  {t: 'say', p: 'Once Looker knows that each order id appears once in <code>orders</code>, and that many items point to one order, it adds each order’s shipping once, however many times the join copies it. Under the hood it’s the trick you saw in the lab: <code>SUM(DISTINCT key + value) − SUM(DISTINCT key)</code>. It’s called a symmetric aggregate, but the idea is just “count each order once”.<br><br>Here’s the catch: it only works if you told the truth. Forget the key, or declare the wrong relationship, and you’re back to 52.'},
+  {t: 'code', p: 'In LookML, those two facts are one line each:', code: 'view: orders {\n  sql_table_name: thelook.orders ;;\n  dimension: order_id {\n    primary_key: yes          # each order is one row\n    sql: ${TABLE}.order_id ;;\n  }\n  measure: total_shipping {\n    type: sum\n    sql: ${TABLE}.shipping_cost ;;\n  }\n}\n\nexplore: order_items {\n  join: orders {\n    type: left_outer\n    relationship: many_to_one  # many items, one order\n    sql_on: ${order_items.order_id} = ${orders.order_id} ;;\n  }\n}'},
+  {t: 'check', q: 'You join customers (one row each) to their orders. Which number is now at risk?', opts: ['Total order revenue', 'The sum of customers’ credit limits', 'The number of orders'], ok: 1, fb: ['Revenue lives on the orders, the “many” side. Each order still appears once.', 'Right. Each customer’s credit limit is copied onto every one of their orders. Without a primary key on customers, the sum grows with every order.', 'Orders are the many side; each still appears once.']},
+  {t: 'real', p: 'In the lab, with 25,000 orders and 62,579 items (booked orders):', figs: [['224,229.27', 'shipping, counted on the orders'], ['560,729.25', 'shipping after the join to items'], ['× 2.501', 'about the average number of items per order']]},
+  {t: 'explain', p: 'Now explain it to a friend who has never written a query. Why did shipping grow? If you need the word “fanout”, you haven’t explained it yet.'}
+ ]},
+ {id: 'margins', short: 'Two margins', title: 'What was today’s margin?', bw: 'calculated key figures (CKF)', toy: 'margins', teaser: 'Why you can’t average percentages, and the order of operations BW did for you.', steps: [
+  {t: 'say', p: 'Margins now. You sold two things today. One had a margin of 80 percent. The other had a margin of 10 percent.'},
+  {t: 'predict', q: 'What was your margin for the day?', opts: ['45 percent, the average', 'Somewhere between 10 and 80; I can’t say more yet', '90 percent'], ok: 1, after: 'If you said 45, welcome to the club; almost everybody does. But notice I never told you how <i>big</i> the sales were. A pair of socks and a laptop don’t get one vote each.'},
+  {t: 'play', goal: 'gap', p: 'Right now both sales are the same size, and the two answers agree. That’s the only case where they do. Move the sliders.', task: 'Make the two answers differ by more than 25 points.'},
+  {t: 'aha', p: 'The average of the margins treats every sale as equally important. The day’s margin is total profit divided by total revenue: <b>add first, divide last</b>. Ratios don’t add up, but their parts do.<br><br>BW quietly did this for you: a calculated key figure was computed <i>after</i> aggregation. In SQL nobody does it for you. Write <code>AVG(margin)</code> and you get the wrong answer, politely.'},
+  {t: 'code', p: 'So in LookML you build the ratio from two sums, never from a column of ratios:', code: 'measure: revenue {\n  type: sum\n  sql: ${net_value} ;;\n}\nmeasure: cogs {\n  type: sum\n  sql: ${cost_value} ;;\n}\nmeasure: gross_margin_pct {     # the CKF\n  type: number\n  sql: (${revenue} - ${cogs}) / NULLIF(${revenue}, 0) ;;\n  value_format_name: percent_1\n}'},
+  {t: 'check', q: 'Three stores convert 2 %, 10 % and 6 % of their visitors. What is the company’s conversion rate?', opts: ['6 %', 'I need the number of visitors per store', '18 %'], ok: 1, fb: ['That’s the average of the ratios: it gives a tiny shop the same vote as the flagship.', 'Exactly. Total buyers over total visitors. Add first, divide last.', 'Percentages of different crowds can’t be added.']},
+  {t: 'real', p: 'Gross margin, booked orders 2025, in the lab:', figs: [['41.32 %', 'average of the line margins (wrong)'], ['43.98 %', 'ratio of the sums (what finance reports)']]},
+  {t: 'explain', p: 'In your own words: why can’t you average the margins of the day’s sales?'}
+ ]},
+ {id: 'per-what', short: 'Per what?', title: 'How much does a customer spend a month?', bw: 'exception aggregation', toy: 'perwhat', teaser: 'One innocent question, three honest answers.', steps: [
+  {t: 'say', p: 'Your boss asks a simple question: “How much does a customer spend per month?” Sounds like one number, doesn’t it?'},
+  {t: 'predict', q: 'How many correct answers does that question have?', opts: ['One', 'Several, depending on what we divide by', 'None'], ok: 1, after: 'Look at the bench. Same money, three different averages, and every one of them is arithmetic done correctly.'},
+  {t: 'play', goal: 'half', p: 'Click the months to give customers more or fewer orders. Watch which average moves and which one doesn’t.', task: 'Make “per calendar month” exactly half of “per active customer-month”.'},
+  {t: 'aha', p: 'The money on top of the fraction never changed its meaning. What changed was the thing underneath: orders, all twelve customer-months, or only the months in which a customer actually turned up. Half the grid empty, and one average is half the other.<br><br>Every average hides a “per what”. BW made you say it out loud: exception aggregation, with a reference characteristic (customer × month). SQL never asks. So you have to ask yourself.'},
+  {t: 'code', p: 'The LookML way: build a table at the grain you mean (one row per customer per month), persist it, and average on top.', code: 'view: customer_month {\n  derived_table: {\n    sql: SELECT customer_id,\n                DATE_TRUNC(created_date, MONTH) AS month,\n                SUM(net_value) AS revenue\n         FROM sales.order_items_booked\n         GROUP BY 1, 2 ;;\n    datagroup_trigger: daily      # a PDT: built once a day\n  }\n  dimension: pk {\n    primary_key: yes\n    sql: CONCAT(${TABLE}.customer_id, \'-\', CAST(${TABLE}.month AS STRING)) ;;\n  }\n  measure: avg_monthly_spend_per_active_customer {\n    type: average\n    sql: ${TABLE}.revenue ;;\n  }\n}'},
+  {t: 'check', q: 'You want “average sessions per active user per day”. Which table do you build first?', opts: ['One row per session', 'One row per user per day they were active', 'One row per user'], ok: 1, fb: ['Averaging sessions gives “per session”, which is a different question.', 'Yes. Build the grain you mean, then average over it.', 'That loses the days, and the days are in the question.']},
+  {t: 'real', p: 'Booked orders 2025, in the lab (2,951 customers, 10,593 active customer-months):', figs: [['534.86', 'per active customer-month (the BW answer)'], ['159.99', 'per customer per calendar month'], ['450.84', 'per order']]},
+  {t: 'explain', p: 'Explain to your boss why their question has more than one right answer, and which one you would pick.'}
+ ]},
+ {id: 'bathtub', short: 'The bathtub', title: 'How much stock did we have this week?', bw: 'non-cumulative key figures', toy: 'bathtub', teaser: 'Levels and flows: photographs you can’t add up.', steps: [
+  {t: 'say', p: 'Think of a bathtub. Water runs in, water runs out, and at any moment there’s a level. You can add up how much ran in this week. But can you add up the level?'},
+  {t: 'predict', q: 'Your warehouse holds 100 boxes every single day this week. Someone sums the daily stock for the week. What does the report say?', opts: ['100', '700', '0'], ok: 1, after: '700. A warehouse that never held more than 100 boxes reports 700, with a straight face.'},
+  {t: 'play', goal: 'big', p: 'Move the evening levels around. Watch the summed stock, the closing stock and the movements.', task: 'Make the summed stock pass 1,000 while closing stock ends below 50.'},
+  {t: 'aha', p: 'A level is a photograph; a flow is a film. You can add films end to end: this week’s receipts are Monday’s plus Tuesday’s plus the rest. You can’t add photographs of the same tub. The sum gets bigger the more often you look, which tells you it’s measuring how often you looked, not how much water there is.<br><br>For a level you choose a photograph: the last one (closing stock) or the average one. BW knew this: non-cumulative key figures. SQL doesn’t, so you model it.'},
+  {t: 'code', p: 'A daily snapshot table, a flag for the last day of the period, and two honest measures:', code: 'view: stock_daily {\n  dimension: is_period_end {        # last day of the month\n    type: yesno\n    sql: ${TABLE}.is_period_end ;;\n  }\n  measure: closing_stock {\n    type: sum                      # sum across products...\n    sql: ${TABLE}.units_on_hand ;;\n    filters: [is_period_end: "yes"]  # ...on one day only\n  }\n  measure: total_units { hidden: yes  type: sum  sql: ${TABLE}.units_on_hand ;; }\n  measure: days { hidden: yes  type: count_distinct  sql: ${TABLE}.snapshot_date ;; }\n  measure: average_daily_stock {\n    type: number\n    sql: ${total_units} / NULLIF(${days}, 0) ;;\n  }\n}'},
+  {t: 'check', q: 'Which of these can you safely add up across months?', opts: ['Headcount', 'Number of hires', 'Bank balance'], ok: 1, fb: ['Headcount is a level: a photograph of the staff at a moment.', 'Yes. Hires are a flow; each hire happens once, in one month.', 'A balance is a level. Twelve balances added up is no balance at all.']},
+  {t: 'real', p: 'December 2025, all products, in the lab:', figs: [['2,264,947', 'daily stock summed over the month (meaningless)'], ['73,650', 'closing stock on 31 December'], ['73,063', 'average daily stock']]},
+  {t: 'explain', p: 'Explain why adding up a stock over days gives nonsense, using something from your kitchen.'}
+ ]},
+ {id: 'faces', short: 'Same faces', title: 'How many customers did we have this quarter?', bw: 'distinct counts and aggregates', toy: 'faces', teaser: 'Counting people is not adding numbers.', steps: [
+  {t: 'say', p: 'Here’s one that catches finance teams every quarter. Every month you count how many different customers bought something.'},
+  {t: 'predict', q: 'January had 5 customers, February 5, March 5. How many customers did the quarter have?', opts: ['15', 'Somewhere from 5 to 15', '5'], ok: 1, after: 'It depends who came back. On the bench the months add up to 15, but only 8 different people ever walked in.'},
+  {t: 'play', goal: 'triple', p: 'Click the circles to change who bought in which month.', task: 'Make the months add up to exactly three times the number of different people.'},
+  {t: 'aha', p: 'Counting different things isn’t adding. Ana came in January, February and March: the months counted her three times, the quarter counts her once. To count the quarter you must go back to the people, not to the monthly totals.<br><br>That’s why a pre-built monthly summary can answer “revenue this quarter” but not “customers this quarter”. Sums roll up; distinct counts don’t.'},
+  {t: 'code', p: 'In LookML you say what you’re counting, and Looker counts it from the detail rows:', code: 'measure: customers {\n  type: count_distinct\n  sql: ${customer_id} ;;\n}\n\n# An aggregate_table built by month can answer\n# revenue for any quarter. For "customers this quarter"\n# Looker will not use it: it goes back to the detail.'},
+  {t: 'check', q: 'You have a table of daily totals. Which number can’t you get for a month from it?', opts: ['Revenue (a sum)', 'Unique visitors', 'The hottest day (a max)'], ok: 1, fb: ['Sums of sums are fine.', 'Right. The same visitor on 20 different days would be counted 20 times.', 'A max of maxes is still the max, so that one rolls up.']},
+  {t: 'real', p: 'Booked orders 2025, in the lab. Here the things counted are orders, split by month and category:', figs: [['27,957', 'distinct orders per month × category, added up'], ['12,567', 'distinct orders, counted once']]},
+  {t: 'explain', p: 'Explain why twelve monthly customer counts don’t add up to the year’s customers.'}
+ ]},
+ {id: 'trees', short: 'Ragged trees', title: 'Where does the UK go when the tree runs out?', bw: 'hierarchies', toy: 'trees', teaser: 'Flattening a ragged tree into columns without losing a country.', steps: [
+  {t: 'say', p: 'Sales regions form a tree: Global, then EMEA, then DACH, then Germany. But real trees are ragged. The UK hangs directly under EMEA: it has no level 4 at all.<br><br>Looker has no hierarchy object like BW’s. You flatten the tree into columns, <code>level_1</code> to <code>level_4</code>, one row per leaf, and drill from one column to the next.'},
+  {t: 'predict', q: 'In the flattened table, what should level_4 say for the UK?', opts: ['Leave it empty: there is no level 4', 'Repeat “United Kingdom”', 'Write “Other”'], ok: 1, after: 'Try all three on the bench and look at the report you get each time.'},
+  {t: 'play', goal: 'fill', p: 'Switch between the three choices and read the table like a manager would.', task: 'Pick the choice where every row of the report is a real place.'},
+  {t: 'aha', p: 'Fill the short branch down: when the tree stops early, the last real name carries on into the deeper columns. Then every level is complete, every row names something, and you can drill from region to country without falling into a hole.<br><br>BW drew the ragged tree for you. Here, you do the flattening once, in the model, and every report gets it right.'},
+  {t: 'code', p: 'The flattening runs once in a derived table (a recursive query walks the parent-child pairs). The model fills short branches down and wires the drill:', code: 'dimension: level_3 {\n  sql: ${TABLE}.level_3 ;;\n  drill_fields: [level_4]\n}\ndimension: level_4 {\n  # fill down: short branches repeat their last name\n  sql: COALESCE(${TABLE}.level_4, ${TABLE}.level_3) ;;\n}'},
+  {t: 'check', q: 'Where should the flattening live?', opts: ['In each dashboard', 'Once, in a derived table that the model uses', 'In a spreadsheet the analysts share'], ok: 1, fb: ['Then every dashboard flattens it a little differently.', 'Yes. Define once, use everywhere.', 'Then it is out of date the day somebody reorganises.']},
+  {t: 'real', p: 'EMEA revenue 2025, in the lab. The level-3 nodes add up exactly:', figs: [['2,289,575.18', 'EMEA'], ['818,296.84', 'DACH (Germany)'], ['794,547.91', 'Western Europe (France + Spain)'], ['676,730.43', 'United Kingdom, a leaf at level 3']]},
+  {t: 'explain', p: 'Explain why the UK needs a level-4 value even though it has no level 4.'}
+ ]},
+ {id: 'midnight', short: 'Midnight', title: 'When is midnight?', bw: 'reconciliation with BEx', toy: 'midnight', teaser: 'Two systems, both right, about different clocks.', steps: [
+  {t: 'say', p: 'You rebuild a BEx report in Looker. Most numbers match to the cent. A few are off by a few hundred. Everybody starts hunting for missing orders.'},
+  {t: 'predict', q: 'An order is placed at 23:30 on 31 January, UTC. The BW system that books it runs on Central European time, one hour ahead. Which month is the order in?', opts: ['January', 'February', 'Depends whose clock you ask'], ok: 2, after: 'The lake says January. BW says it was 00:30 on the first of February. Both are right.'},
+  {t: 'play', goal: 'split', p: 'Slide the order through the evening and watch both calendars.', task: 'Find a time where the two systems put the order in different months.'},
+  {t: 'aha', p: 'Nobody lost an order. For one hour a day the two systems disagree about what day it is. Most days that only moves an order from one day to the next, and nobody notices. On the last day of a month, a quarter or a fiscal year, it moves money between periods.<br><br>So fix it once, in the model: a posting date on BW’s clock. And notice why the tests mattered. A test in the middle of the month always passes. Test at the edges.'},
+  {t: 'code', p: 'A dimension on BW’s clock, and a test that pins the BEx number:', code: 'dimension_group: posting {\n  type: time\n  timeframes: [date, month, year]\n  # BW booked on Central European time (UTC+1 in the lab)\n  sql: TIMESTAMP_ADD(${TABLE}.created_at, INTERVAL 1 HOUR) ;;\n  convert_tz: no\n}\n\ntest: fy2024_revenue_matches_bex {\n  explore_source: order_items {\n    column: revenue { field: order_items.revenue }\n    filters: [order_items.posting_date: "2024/04/01 to 2025/04/01"]\n  }\n  assert: matches_bex {\n    expression: abs(${order_items.revenue} - 3841609.75) < 0.01 ;;\n  }\n}'},
+  {t: 'check', q: 'Which test would have caught this?', opts: ['Revenue on 15 March', 'Revenue for the fiscal year, which ends on 31 March', 'The number of products'], ok: 1, fb: ['Mid-month, both clocks agree on the month: the test passes and proves nothing.', 'Yes. Cuts that cross a period boundary are where clocks disagree.', 'Products have no clock at all.']},
+  {t: 'real', p: 'The lab’s naive test (UTC dates) against the BEx reference: 1 passed, 4 failed. After the posting date: 5 passed.', figs: [['+1,036.34', 'FY2024 revenue, UTC vs BEx'], ['−118.20', 'January 2025, APAC'], ['−2', 'distinct orders 2025 (12,567 vs 12,569)'], ['0.00', 'January 2025, EMEA: passed, by luck']]},
+  {t: 'explain', p: 'Explain why the two systems disagreed, without the words UTC or time zone.'}
+ ]},
+ {id: 'define-once', short: 'Define it once', title: 'Where should the answers live?', bw: 'the semantic layer', toy: 'once', teaser: 'Seven traps, one place to defuse them.', steps: [
+  {t: 'say', p: 'Look back along the trail. Every trap was a question with a hidden part: <i>per what</i>, <i>counted how often</i>, <i>on whose clock</i>, <i>at which level</i>. The arithmetic was never the problem.'},
+  {t: 'predict', q: 'Where should the answers to those hidden questions live?', opts: ['In each analyst’s SQL', 'In each dashboard', 'Once, in one model that everyone queries'], ok: 2, after: 'In each analyst’s head is how you got 224,229 and 560,729 for the same question. One model is how you get one number.'},
+  {t: 'play', goal: 'all', p: 'Here are the seven traps from the trail. Match each one to the fix you met.', task: 'Defuse all seven.'},
+  {t: 'aha', p: 'That’s what a semantic layer is. Not a tool, not a dashboard: a place where the hidden questions are answered once, in code, under version control, with tests. BW gave you one built in. On Google Cloud, BigQuery stores the data and LookML is where you write those answers down.<br><br>And notice: an AI assistant asking questions of your data needs exactly the same thing. It can only be as right as the model it asks.'},
+  {t: 'real', p: 'What you can now do in the lab, with the same numbers you met here:', figs: [['12', 'exercises in DuckDB and Superset'], ['5 of 5', 'reconciliation tests passing after the fix'], ['1 of 3', 'files read once the data is partitioned']]},
+  {t: 'explain', p: 'Last one, and the most important. Explain what a semantic layer is to a twelve-year-old.'}
+ ]}
+];
+const LBY = Object.fromEntries(L.map((l, i) => [l.id, i]));
+const JARGON = ['fanout', 'fan-out', 'join', 'grain', 'primary key', 'aggregate', 'aggregation', 'symmetric', 'cardinality', 'relationship', 'measure', 'dimension', 'lookml', 'sql', 'pdt', 'derived table', 'non-cumulative', 'exception', 'hierarchy', 'utc', 'time zone', 'timezone', 'distinct', 'explore', 'semantic', 'denormal', 'roll up', 'rollup', 'ckf', 'rkf', 'key figure'];
+
+/* ------------------------------------------------------------------ helpers */
+const unlocked = i => i === 0 || S.done[L[i - 1].id] || S.done[L[i].id] || S.open[L[i].id];
+const nextStop = () => { const i = L.findIndex(l => !S.done[l.id]); return i < 0 ? 0 : i; };
+function toySt(l) { if (!S.toy[l.id]) S.toy[l.id] = T[l.toy].init(); return S.toy[l.id]; }
+function progress() {
+  const n = L.filter(l => S.done[l.id]).length;
+  $('#proglbl').textContent = `${n} of 8 stops`;
+  $('#pips').innerHTML = L.map(l => `<i class="${S.done[l.id] ? 'on' : ''}" title="${esc(l.short)}"></i>`).join('');
+}
+
+/* ------------------------------------------------------------------ home: the trail map */
+let mapRO = null;
+function home() {
+  if (mapRO) { mapRO.disconnect(); mapRO = null; }
+  const nx = nextStop(), started = Object.keys(S.done).length > 0;
+  $('#app').innerHTML = `<section class="band"><div class="wrap"><div class="home">
+    <div><h1>The LookML Trail</h1>
+      <p class="lead" style="font-size:19px;margin-top:14px">Eight short walks from SAP BEx to Looker. At every stop you’ll guess first, then play with a small machine until it surprises you, and then say what happened in plain words.</p></div>
+    <div class="legend">
+      <p>If you can’t say it plainly, you don’t understand it yet. That’s not a failure; that’s where the fun starts.</p>
+      <ul><li><span class="key f"></span><span><b>Visited</b>you’ve explained it back</span></li><li><span class="key"></span><span><b>Open</b>ready to walk</span></li><li><span class="key l"></span><span><b>Ahead</b>finish the stop before it first</span></li></ul>
+      <div class="acts" style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="#${L[nx].id}">${started ? 'Continue at stop ' + (nx + 1) : 'Start the trail'}</a>${started ? '<button class="btn quiet" id="reset">Start over</button>' : ''}</div>
+    </div></div>
+    <div class="fig map" id="mapfig" role="img" aria-label="Trail map with eight stops"><svg id="mapsvg"></svg></div>
+  </div></section>
+  <section class="band" style="padding-top:0"><div class="wrap"><div class="how">
+    <div><h3>Guess</h3><p>Commit to an answer before you see it. Being wrong is cheap here, and it’s how you find out.</p></div>
+    <div><h3>Play</h3><p>A small machine with a goal. The readouts stay hidden until you’ve guessed.</p></div>
+    <div><h3>Aha</h3><p>Why it happened, in plain words, then the LookML that fixes it and the real number from the lab.</p></div>
+    <div><h3>Say it plainly</h3><p>Explain it back. The page flags jargon, because jargon is where misunderstanding hides.</p></div>
+  </div></div></section>
+  <section class="band" style="padding-top:0"><div class="wrap"><h2 style="margin-bottom:14px">The eight stops</h2><div class="stops">
+    ${L.map((l, i) => { const ok = unlocked(i), d = S.done[l.id]; return `<a class="stopcard ${d ? 'done' : ''} ${ok ? '' : 'locked'}" href="#${l.id}" style="color:inherit;text-decoration:none"><span class="n"><span>Stop ${i + 1}</span><b>${d ? 'Visited' : ok ? 'Open' : 'Ahead'}</b></span><h3>${esc(l.title)}</h3><p>${esc(l.teaser)}</p><span class="chip" style="align-self:flex-start;margin-top:auto">BW: ${esc(l.bw)}</span></a>`; }).join('')}
+  </div></div></section>
+  <section class="band" style="padding-top:0"><div class="wrap"><h2 style="margin-bottom:6px">The rest of the course</h2><p class="lead" style="margin-bottom:14px">The trail gives you the feel. These give you the whole thing.</p><div class="stops">
+    <a class="stopcard" href="#notes" style="color:inherit;text-decoration:none"><span class="n"><span>Read</span></span><h3>Lecture notes</h3><p>The 75-minute session written out: the BW-to-Looker mapping, every pattern, the misconceptions and the checks.</p></a>
+    <a class="stopcard" href="#slides" style="color:inherit;text-decoration:none"><span class="n"><span>Look</span></span><h3>Slides</h3><p>All 29 slides with what the lecturer says on each one. Arrow keys move you along.</p></a>
+    <a class="stopcard" href="#lab" style="color:inherit;text-decoration:none"><span class="n"><span>Do</span></span><h3>The lab</h3><p>Twelve exercises, each solved twice: DuckDB and Superset on your laptop, BigQuery and Looker on Google Cloud, side by side.</p></a>
+  </div></div></section>`;
+  const rs = $('#reset'); if (rs) rs.addEventListener('click', () => { S = blank(); save(); progress(); home(); });
+  const s = $('#mapsvg'); mapRO = new ResizeObserver(() => drawMap(s)); mapRO.observe(s);
+  s.addEventListener('click', e => { const g = e.target.closest('.stop'); if (g) location.hash = g.dataset.id; });
+  s.addEventListener('keydown', e => { const g = e.target.closest('.stop'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); location.hash = g.dataset.id; } });
+  progress();
+}
+function drawMap(s) {
+  const W = s.clientWidth, H = s.clientHeight; if (!W || !H) return;
+  const vert = H > W, nx = nextStop();
+  let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const hills = vert ? [[.7, .25, 1], [.3, .7, .9], [.8, .85, .6]] : [[.22, .7, 1], [.62, .3, 1.1], [.9, .78, .7]];
+  let contours = '';
+  hills.forEach(([fx, fy, sc]) => {
+    const ph = rnd() * 6, ph2 = rnd() * 6;
+    for (let k = 1; k <= 7; k++) {
+      const r = k * 26 * sc * Math.min(W, H) / 380; let d = '';
+      for (let a = 0; a <= 64; a++) { const t = a / 64 * Math.PI * 2; const rr = r * (1 + .13 * Math.sin(3 * t + ph) + .07 * Math.sin(5 * t + ph2)); d += (a ? 'L' : 'M') + (fx * W + rr * Math.cos(t)).toFixed(1) + ' ' + (fy * H + rr * Math.sin(t) * .8).toFixed(1); }
+      contours += `<path d="${d}Z" fill="none" stroke="var(--contour)" stroke-opacity="${k === 7 ? .55 : .28}" stroke-width="${k === 7 ? 1.6 : 1}"/>`;
+    }
+  });
+  const sea = vert ? `M0 ${H * .9} Q ${W * .4} ${H * .86} ${W * .55} ${H} L0 ${H}Z` : `M${W * .78} 0 Q ${W * .8} ${H * .2} ${W} ${H * .3} L${W} 0Z`;
+  const pts = L.map((_, i) => vert ? [W * .16 + Math.sin(i * 1.15) * W * .07, 44 + i * (H - 88) / 7] : [56 + i * (W - 112) / 7, H * .52 + Math.sin(i * 1.25 + .4) * H * .2]);
+  let route = `M${pts[0][0]} ${pts[0][1]}`;
+  for (let i = 1; i < pts.length; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i]; const mx = (x0 + x1) / 2; route += vert ? ` C ${x0} ${(y0 + y1) / 2} ${x1} ${(y0 + y1) / 2} ${x1} ${y1}` : ` C ${mx} ${y0} ${mx} ${y1} ${x1} ${y1}`; }
+  const doneTo = L.reduce((a, l, i) => S.done[l.id] ? i : a, -1);
+  let walked = ''; if (doneTo >= 0) { walked = `M${pts[0][0]} ${pts[0][1]}`; for (let i = 1; i <= Math.min(doneTo + 1, 7); i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i]; const mx = (x0 + x1) / 2; walked += vert ? ` C ${x0} ${(y0 + y1) / 2} ${x1} ${(y0 + y1) / 2} ${x1} ${y1}` : ` C ${mx} ${y0} ${mx} ${y1} ${x1} ${y1}`; } }
+  const stops = L.map((l, i) => {
+    const [x, y] = pts[i], d = S.done[l.id], ok = unlocked(i), cur = i === nx;
+    const nb = [pts[i - 1], pts[i + 1]].filter(Boolean), up = y <= nb.reduce((a, p) => a + p[1], 0) / nb.length;
+    const lx = vert ? x + 30 : x, ly = vert ? y + 5 : (up ? y - 30 : y + 42);
+    return `<g class="stop" data-id="${l.id}" tabindex="0" role="link" aria-label="Stop ${i + 1}: ${esc(l.title)}">
+      ${cur ? `<circle class="pulse" cx="${x}" cy="${y}" r="17" fill="var(--route)"/>` : ''}
+      <circle class="o" cx="${x}" cy="${y}" r="17" fill="${d ? 'var(--route)' : 'var(--bg)'}" stroke="${ok ? 'var(--route)' : 'var(--muted)'}" stroke-width="3" ${ok ? '' : 'stroke-dasharray="4 4"'}/>
+      <text x="${x}" y="${y + 5}" text-anchor="middle" style="stroke-width:0;fill:${d ? '#fff' : ok ? 'var(--route)' : 'var(--muted)'};font-weight:800">${i + 1}</text>
+      <text x="${lx}" y="${ly}" text-anchor="${vert ? 'start' : 'middle'}">${esc(l.short)}</text></g>`;
+  }).join('');
+  s.innerHTML = `<rect width="${W}" height="${H}" fill="var(--bg)"/><path d="${sea}" fill="var(--sea)"/>${contours}
+    <path d="${route}" fill="none" stroke="var(--bg)" stroke-width="12" stroke-linecap="round"/>
+    <path d="${route}" fill="none" stroke="var(--route)" stroke-width="5" stroke-dasharray="2 10" stroke-linecap="round"/>
+    ${walked ? `<path d="${walked}" fill="none" stroke="var(--route)" stroke-width="6" stroke-linecap="round"/>` : ''}${stops}`;
+}
+
+/* ------------------------------------------------------------------ a lesson */
+let cur = null;
+function lesson(i) {
+  if (mapRO) { mapRO.disconnect(); mapRO = null; }
+  const l = L[i]; cur = l;
+  if (!unlocked(i)) {
+    $('#app').innerHTML = `<section class="band"><div class="wrap" style="max-width:720px"><p class="crumbs"><a href="#map">← Trail map</a></p><h1>${esc(l.title)}</h1>
+      <p style="margin-top:14px">This stop builds on stop ${i}, “${esc(L[i - 1].title)}”. Things make more sense in order; but it’s your walk.</p>
+      <div class="acts" style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="#${L[i - 1].id}">Go to stop ${i}</a><button class="btn ghost" id="anyway">Open this one anyway</button></div></div></section>`;
+    $('#anyway').addEventListener('click', () => { S.open[l.id] = true; save(); lesson(i); });
+    progress(); return;
+  }
+  if (S.cur[l.id] == null) S.cur[l.id] = 0;
+  toySt(l);
+  $('#app').innerHTML = `<section class="band lhead" style="padding-bottom:12px"><div class="wrap">
+      <p class="crumbs" style="margin:0"><a href="#map">← Trail map</a><span>Stop ${i + 1} of 8</span><span class="chip">BW: ${esc(l.bw)}</span></p>
+      <h1>${esc(l.title)}</h1></div></section>
+    <section class="band" style="padding-top:8px"><div class="wrap lesson">
+      <div class="talk" id="talk" aria-live="polite"></div>
+      <aside class="bench" id="bench" aria-label="The machine"><div class="toybar"><h2 style="font-size:20px">${esc(T[l.toy].name)}</h2><span id="toystate"></span></div><div id="toy"></div><div id="benchgoal"></div></aside>
+    </div></section>`;
+  const bench = $('#toy');
+  const handle = e => { const st = toySt(l); if (T[l.toy].on(e, st)) { save(); renderToy(!(e.type === 'input' && e.target.type === 'range')); goalCheck(); } };
+  bench.addEventListener('click', handle);
+  bench.addEventListener('input', handle);
+  renderTalk(false); renderToy(); progress();
+  window.scrollTo(0, 0);
+}
+const revealed = l => S.guess[l.id] != null || !l.steps.some(s => s.t === 'predict');
+function renderToy(full = true) {
+  const l = cur, el = $('#toy'); if (!el) return;
+  const v = T[l.toy].view(toySt(l), revealed(l)), o = typeof v === 'string' ? {out: v} : v;
+  const act = document.activeElement; let sel = null;
+  if (act && el.contains(act)) sel = act.id ? '#' + CSS.escape(act.id) : Object.entries(act.dataset).map(([k, x]) => `[data-${k}="${CSS.escape(x)}"]`).join('') || null;
+  if (full || !$('#tout')) el.innerHTML = `<div id="tpre">${o.pre || ''}</div><div id="tctl">${o.ctl || ''}</div><div id="tout">${o.out || ''}</div>`;
+  else { $('#tpre').innerHTML = o.pre || ''; $('#tout').innerHTML = o.out || ''; }
+  $('#toystate').textContent = revealed(l) ? '' : 'Readouts appear once you’ve guessed';
+  if (full && sel) { const f = el.querySelector(sel); if (f) f.focus({preventScroll: true}); }
+}
+function goalOf(l) { const s = l.steps[S.cur[l.id]]; return s && s.t === 'play' ? s.goal : null; }
+let lastMet = false;
+function benchGoal() {
+  const l = cur, el = $('#benchgoal'); if (!el) return;
+  const g = goalOf(l), s = l.steps[S.cur[l.id]];
+  if (!g) { el.innerHTML = ''; return; }
+  const met = T[l.toy].goals[g](toySt(l));
+  el.innerHTML = `<div class="goal ${met ? 'met' : ''}"><b>${met ? 'Done' : 'Goal'}</b><span>${s.task}</span></div><button class="btn ghost backtalk" id="backtalk">Back to the talk</button>`;
+}
+function goalCheck() {
+  const l = cur, g = goalOf(l); if (!g) return;
+  const met = T[l.toy].goals[g](toySt(l));
+  if (met !== lastMet) { lastMet = met; renderTalk(false); } else benchGoal();
+}
+function stepHtml(l, s, i, last) {
+  const go = last ? `<div class="acts"><button class="btn" data-go="next">Continue</button></div>` : '';
+  if (s.t === 'say') return `<div class="step"><div class="who">Professor</div><p>${s.p}</p>${go}</div>`;
+  if (s.t === 'aha') return `<div class="step aha"><div class="who">Here’s the thing</div><p>${s.p}</p>${go}</div>`;
+  if (s.t === 'code') return `<div class="step"><div class="who">In LookML</div><p>${s.p}</p><div class="codebox"><pre><code>${esc(s.code)}</code></pre><button class="copy" data-copy="${i}">Copy</button></div>${go}</div>`;
+  if (s.t === 'real') { const k = LINKS[l.id] || []; return `<div class="step real"><div class="who">In the lab</div><p>${s.p}</p><div class="figs">${s.figs.map(f => `<div><b>${f[0]}</b><span>${f[1]}</span></div>`).join('')}</div>
+    <p class="more">${k[0] ? `<a href="#slide-${k[0]}">Slide ${k[0]} in the deck</a>` : ''}${k[1] ? `<a href="#lab-e${String(k[1]).padStart(2, '0')}">Exercise ${k[1]}, solved on both stacks</a>` : '<a href="#lab">The lab, on both stacks</a>'}</p>${go}</div>`; }
+  if (s.t === 'predict') {
+    const g = S.guess[l.id];
+    return `<div class="step"><div class="who">Make a guess</div><p><b>${s.q}</b></p><div class="opts">${s.opts.map((o, k) => `<button class="opt ${g === k ? 'pick' : ''}" data-pick="${k}" ${g != null ? 'disabled' : ''}>${o}</button>`).join('')}</div>
+      ${g != null ? `<div class="say-back">${g === s.ok ? 'Good guess. ' : 'You guessed “' + esc(s.opts[g].replace(/<[^>]+>/g, '')) + '”. Fine: a wrong guess is a question you’re now curious about. '}${s.after}</div>${go}` : ''}</div>`;
+  }
+  if (s.t === 'play') {
+    const met = T[l.toy].goals[s.goal](toySt(l)), done = !last || met;
+    return `<div class="step"><div class="who">Your turn</div><p>${s.p}</p><div class="goal ${done ? 'met' : ''}"><b>${done ? 'Done' : 'Goal'}</b><span>${s.task}</span></div>
+      ${last ? `<div class="acts">${met ? '<button class="btn" data-go="next">Continue</button>' : `<button class="btn ghost" data-go="bench">Go to the machine</button><button class="btn quiet" data-solve="1">I’m stuck: show me</button>`}</div>` : ''}</div>`;
+  }
+  if (s.t === 'check') {
+    const a = S.check[l.id + ':' + i];
+    return `<div class="step"><div class="who">Check yourself</div><p><b>${s.q}</b></p><div class="opts">${s.opts.map((o, k) => `<button class="opt ${a != null && k === s.ok ? 'right' : a === k ? 'pick' : ''}" data-check="${k}" ${a != null ? 'disabled' : ''}>${o}</button>`).join('')}</div>
+      ${a != null ? `<div class="say-back">${a === s.ok ? '' : 'Not quite. '}${s.fb[a]}${a === s.ok ? '' : ' ' + s.fb[s.ok]}</div>${go}` : ''}</div>`;
+  }
+  if (s.t === 'explain') {
+    const txt = S.say[l.id] || '', d = S.done[l.id], ix = LBY[l.id];
+    const nxt = ix < 7 ? `<a class="btn" href="#${L[ix + 1].id}">Next stop: ${esc(L[ix + 1].short)}</a>` : '<a class="btn" href="#map">Back to the trail map</a>';
+    return `<div class="step"><div class="who">Say it plainly</div><p>${s.p}</p><label for="say-${l.id}" class="hint">Your explanation, kept in this browser only</label><textarea id="say-${l.id}" data-say="1">${esc(txt)}</textarea><div class="jargon" id="jargon">${jargon(txt)}</div>
+      <div class="acts">${d ? nxt : `<button class="btn" data-go="finish" ${txt.trim().length < 40 ? 'disabled' : ''}>I can explain it</button><button class="btn quiet" data-go="finish">Skip for now</button>`}</div></div>`;
+  }
+  return '';
+}
+function jargon(txt) {
+  const t = txt.toLowerCase(); if (!t.trim()) return 'Write a few sentences. Short words are fine; they’re usually better.';
+  const hits = JARGON.filter(w => t.includes(w));
+  if (!hits.length) return 'No jargon spotted. If a twelve-year-old would follow it, you’ve got it.';
+  return `Jargon spotted: ${hits.map(h => `<mark>${esc(h)}</mark>`).join(' ')}. Can you say it without ${hits.length > 1 ? 'them' : 'it'}?`;
+}
+function renderTalk(scroll) {
+  const l = cur, n = S.cur[l.id], el = $('#talk'); if (!el) return;
+  el.innerHTML = l.steps.slice(0, n + 1).map((s, i) => stepHtml(l, s, i, i === n)).join('');
+  lastMet = goalOf(l) ? T[l.toy].goals[goalOf(l)](toySt(l)) : false;
+  benchGoal();
+  if (scroll) { const last = el.lastElementChild; if (last) last.scrollIntoView({block: 'nearest', behavior: reduced ? 'auto' : 'smooth'}); }
+}
+document.addEventListener('click', e => {
+  if (e.target.closest('#backtalk')) { const last = $('#talk').lastElementChild; if (last) last.scrollIntoView({block: 'start', behavior: reduced ? 'auto' : 'smooth'}); return; }
+  const l = cur; if (!l || !e.target.closest('#talk')) return;
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  const i = S.cur[l.id], s = l.steps[i];
+  if (b.dataset.pick != null) { S.guess[l.id] = +b.dataset.pick; save(); renderTalk(true); renderToy(); return; }
+  if (b.dataset.check != null) { S.check[l.id + ':' + i] = +b.dataset.check; save(); renderTalk(true); return; }
+  if (b.dataset.copy != null) { const code = l.steps[+b.dataset.copy].code; try { navigator.clipboard.writeText(code).then(() => { b.textContent = 'Copied'; }, () => { b.textContent = 'Select and copy'; }); } catch (err) { b.textContent = 'Select and copy'; } return; }
+  if (b.dataset.solve) { T[l.toy].solve[s.goal](toySt(l)); save(); renderToy(); goalCheck(); return; }
+  const go = b.dataset.go;
+  if (go === 'bench') { $('#bench').scrollIntoView({block: 'start', behavior: reduced ? 'auto' : 'smooth'}); return; }
+  if (go === 'next' && i < l.steps.length - 1) { S.cur[l.id] = i + 1; save(); renderTalk(true); return; }
+  if (go === 'finish') { S.done[l.id] = true; save(); renderTalk(true); progress(); }
+});
+document.addEventListener('input', e => {
+  if (!e.target.dataset || !e.target.dataset.say || !cur) return;
+  S.say[cur.id] = e.target.value; save();
+  $('#jargon').innerHTML = jargon(e.target.value);
+  const fin = document.querySelector('#talk [data-go="finish"]'); if (fin) fin.disabled = e.target.value.trim().length < 40;
+});
+
+/* ------------------------------------------------------------------ course material: notes, slides, lab */
+// trail stop -> [slide, exercise]; exercise -> slide
+const LINKS = {fanout: [14, 2], margins: [17, 3], 'per-what': [18, 5], bathtub: [20, 7], faces: [23, 10], trees: [19, 6], midnight: [24, 11], 'define-once': [5, null]};
+const EXSLIDE = {1: 12, 2: 14, 3: 17, 4: 10, 5: 18, 6: 19, 7: 20, 8: 21, 9: 22, 10: 23, 11: 24, 12: 28};
+// [local copy, artifact asset, filename, label]: the published page serves the Office files as assets
+const FILES = {notes: ['files/Looker_Lecture_Notes.docx', '/_blob/4fb7cd57ce0737d7086c9ddaf7d6820d', 'Looker_Lecture_Notes.docx', '.docx, 53 KB'],
+  deck: ['files/Looker_Lecture_Slides.pptx', '/_blob/60bca9d13336ef873fa187ed7434de27', 'Looker_Lecture_Slides.pptx', '.pptx, 136 KB']};
+const GORDER = ['Start here', 'Google Cloud (BigQuery + Looker)', 'Solutions', 'Tests', 'Scripts', 'Superset (Docker)', 'Instructor'];
+let CD = null, CP = null, CPY = {}, cpn = 0, SLIDE = 1;
+const wide = () => matchMedia('(min-width: 901px)').matches;
+const top0 = () => window.scrollTo(0, 0);
+function nav(sec) { document.querySelectorAll('.nav a').forEach(a => { if (a.dataset.nav === sec) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }); }
+function toast(t) { const el = $('#toast'); el.textContent = t; clearTimeout(toast.t); toast.t = setTimeout(() => { el.textContent = ''; }, 4000); }
+function code(text) { const k = 'c' + (++cpn); CPY[k] = text; return `<div class="codebox"><pre class="tall"><code>${esc(text)}</code></pre><button class="copy" data-cp="${k}">Copy</button></div>`; }
+const two = n => String(n).padStart(2, '0');
+const dlBtn = (what, label) => `<button class="btn ghost dlbtn" data-dl="${what}">${label}</button>`;
+
+function material(sec, fn) {
+  nav(sec); if (mapRO) { mapRO.disconnect(); mapRO = null; }
+  if (CD) { CPY = {}; fn(CD); return; }
+  const h = location.hash;
+  $('#app').innerHTML = `<section class="band"><div class="wrap"><p class="msg" role="status">Unpacking the course material…</p></div></section>`;
+  (CP || (CP = fetch('content.json', {cache: 'no-cache'}).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })))
+    .then(d => { CD = d; if (location.hash === h) { CPY = {}; fn(d); } },
+      e => { CP = null; $('#app').innerHTML = `<section class="band"><div class="wrap"><h1>That didn’t load</h1><p>The course material couldn’t be fetched (${esc(e.message)}). It’s usually a dropped connection.</p><button class="btn" id="retry">Try again</button></div></section>`; $('#retry').addEventListener('click', route); });
+}
+
+/* lecture notes */
+function notesView(c) {
+  const toc = c.notes.toc.map(t => `<a href="#notes" data-to="${t.id}" class="l${t.l}">${esc(t.t)}</a>`).join('');
+  $('#app').innerHTML = `<section class="band" style="padding-bottom:0"><div class="wrap"><div class="phead"><p class="crumbs" style="margin:0"><span>Lecture notes</span><span>75 minutes</span><a href="#slides">The slides that go with them</a></p>
+      <div class="acts">${dlBtn('notes', 'Download the notes (' + FILES.notes[3] + ')')}</div></div></div></section>
+    <section class="band" style="padding-top:18px"><div class="wrap doc">
+      <details class="toc" ${wide() ? 'open' : ''}><summary>Contents</summary><nav aria-label="Contents">${toc}</nav></details>
+      <article class="prose notes">${c.notes.html}</article></div></section>`;
+  top0();
+}
+
+/* slides */
+function slidesView(c, n) {
+  const D = c.deck; n = Math.min(Math.max(1, n || 1), D.length); SLIDE = n;
+  const d = D[n - 1];
+  const notes = d.notes.split(/\n+/).filter(Boolean).map(p => `<p>${esc(p)}</p>`).join('') || '<p>No speaker notes on this slide.</p>';
+  if ($('#stage')) {
+    const img = $('#stage img'); img.src = d.img; img.alt = `Slide ${n}: ${d.title}`;
+    $('#scount').textContent = `Slide ${n} of ${D.length}`;
+    $('#stitle').textContent = d.title; $('#snotes').innerHTML = notes;
+    $('#sprev').disabled = n === 1; $('#snext').disabled = n === D.length;
+    document.querySelectorAll('.thumbs a').forEach(a => a.setAttribute('aria-current', a.dataset.n == n ? 'true' : 'false'));
+    const st = $('#stage'); if (st.getBoundingClientRect().top < 0) st.scrollIntoView({block: 'start', behavior: reduced ? 'auto' : 'smooth'});
+    return;
+  }
+  $('#app').innerHTML = `<section class="band" style="padding-bottom:0"><div class="wrap"><div class="phead"><p class="crumbs" style="margin:0"><span>Slides</span><span>${D.length} slides</span><a href="#notes">Read the full notes</a></p>
+      <div class="acts">${dlBtn('deck', 'Download the deck (' + FILES.deck[3] + ')')}</div></div></div></section>
+    <section class="band" style="padding-top:18px"><div class="wrap deck">
+      <div id="stage" class="stage"><img src="${d.img}" alt="Slide ${n}: ${esc(d.title)}" width="${d.w}" height="${d.h}">
+        <div class="sbar"><span class="count" id="scount" aria-live="polite">Slide ${n} of ${D.length}</span>
+          <button class="btn quiet" id="sprev" data-slide="-1" ${n === 1 ? 'disabled' : ''}>← Previous</button><button class="btn" id="snext" data-slide="1" ${n === D.length ? 'disabled' : ''}>Next →</button></div>
+        <p class="hint">The arrow keys work too.</p></div>
+      <aside class="snotes"><p class="tag">What the lecturer says</p><h2 id="stitle">${esc(d.title)}</h2><div id="snotes">${notes}</div></aside>
+    </div></section>
+    <section class="band" style="padding-top:0"><div class="wrap"><h2 style="margin-bottom:14px">All slides</h2><div class="thumbs">
+      ${D.map(x => `<a href="#slide-${x.n}" data-n="${x.n}" aria-current="${x.n === n}"><img src="${x.img}" alt="" loading="lazy" width="${x.w}" height="${x.h}">${x.n}. ${esc(x.title)}</a>`).join('')}
+    </div></div></section>`;
+  top0();
+}
+const goSlide = k => { if (CD && k >= 1 && k <= CD.deck.length) { SLIDE = k; location.hash = 'slide-' + k; } };
+
+/* the lab */
+function labView(c) {
+  const rd = c.lab.find(f => f.id === 'readme'), tpl = document.createElement('template'); tpl.innerHTML = rd ? rd.html : '';
+  const tb = tpl.content.querySelector('table'); if (tb) tb.className = 'nt';
+  $('#app').innerHTML = `<section class="band" style="padding-bottom:12px"><div class="wrap"><div class="phead"><div><h1>The lab</h1>
+      <p class="lead" style="font-size:19px;margin-top:12px;max-width:44rem">Twelve exercises, each solved twice. On the left, the open stack you can run on a laptop for free: DuckDB plays BigQuery and Superset plays Looker. On the right, the real thing on Google Cloud, on the same data, so the checkpoints match to the cent.</p></div>
+      <div class="acts">${dlBtn('zip', 'Download the lab kit (.zip)')}<a class="btn quiet" href="#lab-files">Browse every file</a></div></div></div></section>
+    <section class="band" style="padding-top:8px"><div class="wrap stacks">
+      <div class="stackcard"><p class="tag">Open stack · free, offline</p><h2>DuckDB + Apache Superset</h2>
+        <p>Python and Docker Desktop. About five minutes to the first query.</p>
+        ${code('pip install duckdb\npython build_lab.py\ndocker compose -f superset/docker-compose.yml up -d --build\ndocker compose -f superset/docker-compose.yml exec superset /app/lab/init.sh')}
+        <p style="margin:0">Then open <code>http://localhost:8088</code> (admin / admin). <a href="#file-readme">Full instructions</a></p></div>
+      <div class="stackcard g"><p class="tag">Google Cloud · the real stack</p><h2>BigQuery + Looker</h2>
+        <p>A Google Cloud project, the gcloud SDK or Cloud Shell, and a Looker instance where you can create a project.</p>
+        ${code('# from lab/, after python build_lab.py\nduckdb data/lab.duckdb -c ".read google/sql/00_export_to_parquet.sql"\nPROJECT=my-project LOCATION=EU bash google/sql/01_load_bigquery.sh')}
+        <ol><li>Looker connection <code>bq_lab</code> with PDTs on, scratch dataset <code>looker_scratch</code>.</li><li>New LookML project <code>bw_lab</code>; copy in <code>google/lookml</code>.</li><li>User attributes <code>allowed_region</code> and <code>department</code>.</li></ol>
+        <p style="margin:0"><a href="#file-g-readme">Full instructions</a></p></div>
+    </div></section>
+    <section class="band" style="padding-top:0"><div class="wrap"><h2 style="margin-bottom:14px">The exercises</h2><div class="stops">
+      ${c.exercises.map(x => `<a class="stopcard" href="#lab-${x.id}" style="color:inherit;text-decoration:none"><span class="n"><span>Exercise ${x.n}</span><span>${esc(x.time)}</span></span><h3>${esc(x.title)}</h3><p>${x.concept}</p><span class="chip" style="align-self:flex-start;margin-top:auto">BW: ${esc(x.bw)}</span></a>`).join('')}
+    </div></div></section>
+    <section class="band" style="padding-top:0"><div class="wrap"><h2 style="margin-bottom:6px">How close is the emulation?</h2>
+      <p class="lead" style="max-width:44rem">The open stack teaches the ideas. Some things only Looker does for you, and the exercises point them out.</p>
+      <div class="scroll">${tb ? tb.outerHTML : ''}</div></div></section>`;
+  top0();
+}
+function exView(c, nn) {
+  const i = c.exercises.findIndex(x => x.id === 'e' + nn); if (i < 0) { labView(c); return; }
+  const x = c.exercises[i], sol = c.lab.find(f => f.id === x.open.sql_id), shown = !!S.lab[x.id];
+  const stop = Object.keys(LINKS).find(k => LINKS[k][1] === x.n), sl = EXSLIDE[x.n], prev = c.exercises[i - 1], next = c.exercises[i + 1];
+  const duo = () => `<div class="duo">
+      <div class="duohead"><span class="tag">Open stack</span><b>DuckDB + Superset</b></div>
+      <div class="duohead g"><span class="tag">Google Cloud</span><b>BigQuery + Looker</b></div>
+      <h3 class="rowh">The SQL</h3>
+      <div class="side"><p class="tag">Open stack · DuckDB · ${esc(sol.path)}</p>${code(sol.text)}</div>
+      <div class="side g"><p class="tag">Google Cloud · BigQuery · google/sql/bigquery_solutions.sql</p>${code(x.google.bigquery)}</div>
+      <h3 class="rowh">The tool</h3>
+      <div class="side"><p class="tag">Open stack · Superset</p><ol>${x.open.superset.map(s => `<li>${s}</li>`).join('')}</ol></div>
+      <div class="side g"><p class="tag">Google Cloud · LookML · google/lookml</p>${code(x.google.lookml)}<p class="tag">Google Cloud · In Looker</p><ol>${x.google.looker.map(s => `<li>${s}</li>`).join('')}</ol></div>
+      <div class="diff"><b>What really changes</b><p>${x.diff}</p></div></div>`;
+  $('#app').innerHTML = `<section class="band lhead" style="padding-bottom:12px"><div class="wrap">
+      <p class="crumbs" style="margin:0"><a href="#lab">← The lab</a><span>Exercise ${x.n} of ${c.exercises.length}</span>${x.time ? `<span>${esc(x.time)}</span>` : ''}<span class="chip">BW: ${esc(x.bw)}</span></p>
+      <h1>${esc(x.title)}</h1><p class="lead" style="margin:0">In Looker: ${x.concept}</p></div></section>
+    <section class="band" style="padding-top:8px"><div class="wrap">
+      <div class="extop"><article class="prose">${x.task_html}</article>
+        <aside class="seealso"><p class="tag">Before you start</p><ul>
+          ${sl ? `<li><a href="#slide-${sl}">Slide ${sl}: ${esc(c.deck[sl - 1].title)}</a></li>` : ''}
+          ${stop ? `<li><a href="#${stop}">Trail stop ${LBY[stop] + 1}: ${esc(L[LBY[stop]].title)}</a></li>` : ''}
+          <li><a href="#file-${x.open.sql_id}">The DuckDB solution file</a></li>
+          <li><a href="#file-g-bigquery-solutions">All BigQuery solutions</a></li>
+          <li><a href="#file-g-bw-lab-model">The LookML model</a></li></ul></aside></div>
+      <div class="solhead"><h2>Two ways to solve it</h2><button class="btn ${shown ? 'quiet' : ''}" data-sol="${x.id}">${shown ? 'Hide the solutions' : 'Show both solutions'}</button></div>
+      ${shown ? duo() : '<p class="hint" style="margin-top:0">Try it first: the checkpoints tell you when you’ve got it. Then open the solutions, the open stack on the left and Google Cloud on the right.</p>'}
+      <nav class="pager" aria-label="Exercises" style="margin-top:24px">${prev ? `<a class="btn quiet" href="#lab-${prev.id}">← Exercise ${prev.n}</a>` : '<span></span>'}${next ? `<a class="btn" href="#lab-${next.id}">Exercise ${next.n} →</a>` : '<a class="btn" href="#lab">Back to the lab</a>'}</nav>
+    </div></section>`;
+}
+function filesView(c, id) {
+  const f = c.lab.find(x => x.id === id) || c.lab[0];
+  const groups = GORDER.map(g => [g, c.lab.filter(x => x.group === g)]).filter(([, a]) => a.length);
+  $('#app').innerHTML = `<section class="band" style="padding-bottom:0"><div class="wrap"><div class="phead"><p class="crumbs" style="margin:0"><a href="#lab">← The lab</a><span>Every file in the kit</span></p>
+      <div class="acts">${dlBtn('zip', 'Download the lab kit (.zip)')}</div></div></div></section>
+    <section class="band" style="padding-top:18px"><div class="wrap files">
+      <details class="flist" ${wide() ? 'open' : ''}><summary>Files (${c.lab.length})</summary>
+        ${groups.map(([g, a]) => `<h4>${esc(g)}</h4>${g === 'Instructor' ? '<p class="hint" style="margin:0 0 4px">The answer key: every checkpoint value.</p>' : ''}${a.map(x => `<a href="#file-${x.id}" ${x.id === f.id ? 'aria-current="page"' : ''}>${esc(x.path)}</a>`).join('')}`).join('')}</details>
+      <div><p class="tag" style="margin-bottom:10px">lab/${esc(f.path)}</p>${f.html ? `<article class="prose">${f.html}</article>` : code(f.text)}</div>
+    </div></section>`;
+  top0();
+}
+
+/* downloads: the platform's save prompt in a published page, a plain link when opened as a local file */
+let DLNS;
+function dlns() {
+  if (DLNS !== undefined) return Promise.resolve(DLNS);
+  const u = window.claude && window.claude.use;
+  return (u ? Promise.resolve(window.claude.use('downloads')).catch(() => null) : Promise.resolve('local')).then(x => (DLNS = x));
+}
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u) { let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = CRC[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function makeZip(files) {   // stored (uncompressed) zip, UTF-8 names
+  const te = new TextEncoder(), parts = [], cen = [], DD = ((2026 - 1980) << 9) | (1 << 5) | 1; let off = 0;
+  for (const f of files) {
+    const name = te.encode(f.name), data = te.encode(f.text), crc = crc32(data);
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(12, DD, true);
+    h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, name.length, true);
+    parts.push(h.buffer, name, data);
+    const e = new DataView(new ArrayBuffer(46));
+    e.setUint32(0, 0x02014b50, true); e.setUint16(4, 20, true); e.setUint16(6, 20, true); e.setUint16(8, 0x0800, true); e.setUint16(14, DD, true);
+    e.setUint32(16, crc, true); e.setUint32(20, data.length, true); e.setUint32(24, data.length, true); e.setUint16(28, name.length, true); e.setUint32(42, off, true);
+    cen.push(e.buffer, name);
+    off += 30 + name.length + data.length;
+  }
+  const size = cen.reduce((a, b) => a + b.byteLength, 0), end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true); end.setUint32(12, size, true); end.setUint32(16, off, true);
+  return new Blob([...parts, ...cen, end.buffer], {type: 'application/zip'});
+}
+async function offer(what) {
+  const ns = await dlns(); if (!ns) return;
+  let name, blob;
+  try {
+    if (what === 'zip') { name = 'bex-to-lookml-lab.zip'; blob = makeZip(CD.lab.map(f => ({name: 'lab/' + f.path, text: f.text}))); }
+    else { const [loc, asset, n] = FILES[what]; name = n; const r = await fetch(ns === 'local' ? loc : asset); if (!r.ok) throw new Error(r.status); blob = await r.blob(); }
+  } catch (e) { toast('Couldn’t prepare the file. Try again in a moment.'); return; }
+  if (ns === 'local') { const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000); return; }
+  try { await ns.save({filename: name, data: blob}); toast('Saved ' + name); }
+  catch (e) {
+    const c = e && e.code;
+    if (c === 'declined') toast('Not saved.');
+    else if (c === 'rate_limited') toast('A save prompt is already open. Try again in a moment.');
+    else if (c === 'host_unavailable') { toast('This app can’t save files. Open the page in a browser to download.'); document.body.classList.remove('candl'); }
+    else { toast('Downloads aren’t available here.'); document.body.classList.remove('candl'); }
+  }
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button, a[data-to]'); if (!b) return;
+  if (b.dataset.cp) { const t = CPY[b.dataset.cp]; try { navigator.clipboard.writeText(t).then(() => { b.textContent = 'Copied'; }, () => { b.textContent = 'Select and copy'; }); } catch (err) { b.textContent = 'Select and copy'; } return; }
+  if (b.dataset.to) { e.preventDefault(); const h = document.getElementById(b.dataset.to); if (h) h.scrollIntoView({block: 'start', behavior: reduced ? 'auto' : 'smooth'}); if (!wide()) b.closest('details').open = false; return; }
+  if (b.dataset.dl) { offer(b.dataset.dl); return; }
+  if (b.dataset.slide) { goSlide(SLIDE + +b.dataset.slide); return; }
+  if (b.dataset.sol) { S.lab[b.dataset.sol] = !S.lab[b.dataset.sol]; save(); const y = window.scrollY; exView(CD, b.dataset.sol.slice(1)); window.scrollTo(0, y); }
+});
+document.addEventListener('keydown', e => {
+  if (!$('#stage') || e.altKey || e.ctrlKey || e.metaKey || (e.target.closest && e.target.closest('input, textarea, select, [contenteditable]'))) return;
+  if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); goSlide(SLIDE + 1); }
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); goSlide(SLIDE - 1); }
+  else if (e.key === 'Home') { e.preventDefault(); goSlide(1); }
+  else if (e.key === 'End' && CD) { e.preventDefault(); goSlide(CD.deck.length); }
+});
+
+/* ------------------------------------------------------------------ routing and boot */
+function route() {
+  const id = location.hash.slice(1); let m;
+  if (id in LBY) { nav('map'); lesson(LBY[id]); return; }
+  cur = null;
+  if (id === 'notes') return material('notes', notesView);
+  if (id === 'slides') return material('slides', c => slidesView(c, SLIDE));
+  if ((m = id.match(/^slide-(\d+)$/))) return material('slides', c => slidesView(c, +m[1]));
+  if (id === 'lab') return material('lab', labView);
+  if ((m = id.match(/^lab-e(\d\d)$/))) return material('lab', c => { exView(c, m[1]); top0(); });
+  if (id === 'lab-files') return material('lab', c => filesView(c, 'readme'));
+  if ((m = id.match(/^file-([a-z0-9-]+)$/))) return material('lab', c => filesView(c, m[1]));
+  nav('map'); home();
+}
+function start(data) {
+  try { const r = localStorage.getItem(KEY); if (r) S = Object.assign(blank(), JSON.parse(r)); } catch (e) {}
+  if (data && data.done) S = Object.assign(blank(), data);
+  window.addEventListener('hashchange', route);
+  route();
+  dlns().then(x => document.body.classList.toggle('candl', !!x));
+}
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(() => S);
+if (hot && hot.ready) hot.ready(start); else start(hot && hot.data ? hot.data : {});
+}
+</script>
+</body>
+</html>

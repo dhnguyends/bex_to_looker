@@ -1,0 +1,15 @@
+# local tool settings
+.claude/
+
+# Office lock files
+~$*
+
+# Python
+__pycache__/
+*.pyc
+
+# generated lab data (rebuilt by lab/build_lab.py)
+Lecture/lab/data/
+*.duckdb
+*.duckdb.wal
+*.parquet

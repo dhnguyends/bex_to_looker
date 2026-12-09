@@ -1,0 +1,287 @@
+﻿
+====================================================================================================
+E01_warmup_sql.sql
+====================================================================================================
+-- statement 1:
+created_month  revenue    orders
+2025-01-01     387756.10  880   
+2025-02-01     387355.01  840   
+2025-03-01     406354.75  920   
+2025-04-01     412887.49  951   
+2025-05-01     476522.85  1040  
+2025-06-01     462972.73  1039  
+2025-07-01     498710.09  1097  
+2025-08-01     481485.42  1083  
+2025-09-01     496373.61  1119  
+2025-10-01     532063.53  1163  
+2025-11-01     571326.34  1217  
+2025-12-01     551924.24  1218  
+-- statement 2:
+category     revenue    pct_of_total
+Shoes        835636.82  14.7        
+Active       797703.51  14.1        
+Outerwear    780816.26  13.8        
+Swim         737946.74  13.0        
+Sleepwear    692839.01  12.2        
+Accessories  617519.53  10.9        
+Sweaters     603063.31  10.6        
+Jeans        600206.98  10.6        
+-- statement 3:
+product_name            category     revenue   rnk
+Shoes Kinto #171        Shoes        63977.79  1  
+Shoes Rivet #019        Shoes        60312.34  2  
+Swim Kinto #198         Swim         59724.52  3  
+Sleepwear Kinto #151    Sleepwear    59120.39  4  
+Swim Northpeak #206     Swim         58728.80  5  
+Outerwear Solace #184   Outerwear    56093.69  6  
+Swim Kinto #006         Swim         53857.29  7  
+Sleepwear Kinto #159    Sleepwear    53213.59  8  
+Sleepwear Solace #167   Sleepwear    52854.26  9  
+Accessories Alder #060  Accessories  52038.74  10 
+
+====================================================================================================
+E02_fanout.sql
+====================================================================================================
+-- statement 1:
+shipping_truth
+224229.27     
+-- statement 2:
+shipping_inflated
+560729.25        
+-- statement 3:
+inflation_factor
+2.501           
+-- statement 4:
+revenue      shipping   shipping_pct_of_revenue
+10058163.47  224229.27  2.23                   
+-- statement 5:
+shipping_symmetric  revenue_item_grain
+224229.27           10058163.47       
+
+====================================================================================================
+E03_measures_rkf_ckf.sql
+====================================================================================================
+-- statement 1:
+category     revenue    revenue_complete  revenue_women  orders  avg_order_value     gross_margin_pct   
+Shoes        835636.82  650586.08         538195.23      3565    234.40023001402523  0.4460841612986848 
+Active       797703.51  610324.26         363659.17      3561    224.0110951979781   0.42991698757850516
+Outerwear    780816.26  614791.53         505399.38      3443    226.78369445251235  0.46301483270852994
+Swim         737946.74  573594.33         512505.14      3493    211.26445462353277  0.44535836014398544
+Sleepwear    692839.01  538581.43         324221.33      3510    197.39003133903134  0.43933031426737934
+Accessories  617519.53  482453.35         322809.99      3379    182.75215448357503  0.45665012408595396
+Sweaters     603063.31  468047.09         300855.22      3504    172.10710901826485  0.41985571962585483
+Jeans        600206.98  463698.62         363078.87      3502    171.38977155910908  0.41013216807308706
+-- statement 2:
+margin_avg_of_ratios_WRONG  margin_ratio_of_sums_RIGHT  avg_line_value  avg_order_value
+0.4132                      0.4398                      179.26          450.84         
+
+====================================================================================================
+E04_time_yoy.sql
+====================================================================================================
+-- statement 1:
+fiscal_year  revenue     orders
+2022         81001.33    171   
+2023         1650249.75  3730  
+2024         3842646.09  8696  
+2025         4484266.30  9927  
+-- statement 2:
+created_month  revenue    revenue_prior_year  yoy_pct
+2025-01-01     387756.10  177365.18           118.6  
+2025-02-01     387355.01  193544.12           100.1  
+2025-03-01     406354.75  239538.21           69.6   
+2025-04-01     412887.49  226380.22           82.4   
+2025-05-01     476522.85  251914.55           89.2   
+2025-06-01     462972.73  262327.84           76.5   
+2025-07-01     498710.09  296875.06           68.0   
+2025-08-01     481485.42  291520.53           65.2   
+2025-09-01     496373.61  317199.71           56.5   
+2025-10-01     532063.53  352015.99           51.1   
+2025-11-01     571326.34  321467.85           77.7   
+2025-12-01     551924.24  341478.48           61.6   
+-- statement 3:
+products  products_with_missing_months  fewest_months_with_sales
+240       236                           29                      
+
+====================================================================================================
+E05_exception_aggregation.sql
+====================================================================================================
+-- statement 1: OK
+-- statement 2:
+avg_monthly_revenue_per_active_customer  active_customers  customer_months
+534.86                                   2951              10593          
+-- statement 3:
+revenue_per_customer_per_calendar_month  avg_line_value
+159.99                                   179.26        
+-- statement 4:
+customers_with_more_than_3_orders
+1821                             
+
+====================================================================================================
+E06_hierarchy.sql
+====================================================================================================
+-- statement 1: OK
+-- statement 2:
+leaf_id  leaf_level  level_1       level_2       level_3         level_4       
+BR       3           Global Sales  Americas      Brazil          Brazil        
+CA       4           Global Sales  Americas      North America   Canada        
+US       4           Global Sales  Americas      North America   United States 
+AU       3           Global Sales  Asia-Pacific  Australia       Australia     
+IN       3           Global Sales  Asia-Pacific  India           India         
+JP       3           Global Sales  Asia-Pacific  Japan           Japan         
+DE       4           Global Sales  EMEA          DACH            Germany       
+UK       3           Global Sales  EMEA          United Kingdom  United Kingdom
+FR       4           Global Sales  EMEA          Western Europe  France        
+ES       4           Global Sales  EMEA          Western Europe  Spain         
+-- statement 3:
+region_node   subregion_node  country_node    revenue_2025
+(Total)                                       5665732.16  
+Americas                                      2209380.11  
+Americas      Brazil                          390719.83   
+Americas      Brazil          Brazil          390719.83   
+Americas      North America                   1818660.28  
+Americas      North America   Canada          338550.53   
+Americas      North America   United States   1480109.75  
+Asia-Pacific                                  1166776.87  
+Asia-Pacific  Australia                       393467.55   
+Asia-Pacific  Australia       Australia       393467.55   
+Asia-Pacific  India                           376374.86   
+Asia-Pacific  India           India           376374.86   
+Asia-Pacific  Japan                           396934.46   
+Asia-Pacific  Japan           Japan           396934.46   
+EMEA                                          2289575.18  
+EMEA          DACH                            818296.84   
+EMEA          DACH            Germany         818296.84   
+EMEA          United Kingdom                  676730.43   
+EMEA          United Kingdom  United Kingdom  676730.43   
+EMEA          Western Europe                  794547.91   
+EMEA          Western Europe  France          398914.78   
+EMEA          Western Europe  Spain           395633.13   
+-- statement 4: OK
+
+====================================================================================================
+E07_noncumulative_stock.sql
+====================================================================================================
+-- statement 1: OK
+-- statement 2:
+month       stock_summed_WRONG
+2025-01-01  2566024           
+2025-02-01  2309759           
+2025-03-01  2556329           
+2025-04-01  2459251           
+2025-05-01  2512469           
+2025-06-01  2403758           
+2025-07-01  2457753           
+2025-08-01  2427184           
+2025-09-01  2322070           
+2025-10-01  2360521           
+2025-11-01  2243777           
+2025-12-01  2264947           
+-- statement 3:
+month       closing_stock  average_daily_stock
+2025-01-01  83734          82775.0            
+2025-02-01  83498          82491.0            
+2025-03-01  82957          82462.0            
+2025-04-01  82014          81975.0            
+2025-05-01  80631          81047.0            
+2025-06-01  79581          80125.0            
+2025-07-01  78264          79282.0            
+2025-08-01  76903          78296.0            
+2025-09-01  75588          77402.0            
+2025-10-01  73960          76146.0            
+2025-11-01  75660          74793.0            
+2025-12-01  73650          73063.0            
+-- statement 4:
+category     closing_stock_2025
+Active       9652              
+Shoes        9278              
+Sweaters     9271              
+Sleepwear    9181              
+Outerwear    9153              
+Accessories  9141              
+Swim         9006              
+Jeans        8968              
+
+====================================================================================================
+E08_currency_parameters.sql
+====================================================================================================
+-- statement 1:
+doc_currency  amount_doc_ccy  converted_usd  group_ccy_usd  rounding_diff
+EUR           1502159.41      1612844.44     1612844.75     -0.31        
+USD           1480109.75      1480109.75     1480109.75     -0.0         
+GBP           533220.69       676730.5       676730.43      0.07         
+JPY           58431521.14     396934.46      396934.46      0.0          
+AUD           600183.58       393467.5       393467.55      -0.05        
+BRL           2047587.06      390719.85      390719.83      0.02         
+INR           31630565.00     376374.86      376374.86      0.0          
+CAD           455005.69       338550.45      338550.53      -0.08        
+-- statement 2: OK
+-- statement 3:
+reporting_currency  revenue_2025
+EUR                 5279721.31  
+GBP                 4456577.21  
+JPY                 834297983.85
+USD                 5665732.16  
+
+====================================================================================================
+E09_security.sql
+====================================================================================================
+-- statement 1:
+user_name  allowed_region  department
+admin      %               finance   
+anna       EMEA            sales     
+bruno      AMER            sales     
+chen       APAC            finance   
+-- statement 2:
+user_name  region  revenue_2025
+admin      AMER    2209380.11  
+admin      APAC    1166776.87  
+admin      EMEA    2289575.18  
+anna       EMEA    2289575.18  
+bruno      AMER    2209380.11  
+chen       APAC    1166776.87  
+-- statement 3: OK
+
+====================================================================================================
+E10_performance.sql
+====================================================================================================
+-- statement 1: OK
+-- statement 2:
+│ Total Time: 0.0267s │
+│ Scanning Files: 1/3                             │
+│ Total Files Read: 1                             │
+-- statement 3:
+│ Total Time: 0.0134s │
+│ Total Files Read: 3                  │
+-- statement 4: OK
+-- statement 5:
+from_rollup  from_base 
+5665732.16   5665732.16
+-- statement 6:
+summed_monthly_category_distincts  true_distinct_orders
+27957                              12567               
+
+====================================================================================================
+E11_reconciliation.sql
+====================================================================================================
+-- statement 1: OK
+-- statement 2:
+test_cut                                  region  expected    actual    
+Distinct orders 2025                      None    12569.00    12569.00  
+FY2024 net revenue (Apr 2024 - Mar 2025)  None    3841609.75  3841609.75
+Jan 2025 net revenue by region            AMER    153486.42   153486.42 
+Jan 2025 net revenue by region            APAC    80040.05    80040.05  
+Jan 2025 net revenue by region            EMEA    154355.20   154355.20 
+
+====================================================================================================
+E12_dashboard_views.sql
+====================================================================================================
+-- statement 1: OK
+-- statement 2:
+created_date  revenue   orders  avg_order_value   
+2025-12-30    12800.80  31      412.92903225806447
+2025-12-29    18764.09  40      469.10225         
+2025-12-28    17708.91  39      454.07461538461536
+2025-12-27    15881.19  37      429.22135135135136
+2025-12-26    18280.75  37      494.0743243243243 
+2025-12-25    16572.91  39      424.9464102564103 
+2025-12-24    23337.41  49      476.27367346938775
