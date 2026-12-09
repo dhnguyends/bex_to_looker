@@ -16,8 +16,8 @@ Course material for SAP BW / BEx practitioners moving to Looker on Google Cloud.
 
 **https://dhnguyends.github.io/bex_to_looker/**
 
-GitHub Pages publishes `Lecture/webapp` through `.github/workflows/pages.yml` on every push that changes it.
-One-time setup: Settings → Pages → Build and deployment → Source: **GitHub Actions**.
+GitHub Pages publishes the `main` branch as it is (Settings → Pages → Source: **Deploy from a branch**, `main`, `/ (root)`), so every push updates the site.
+The root `index.html` forwards visitors to the app in `Lecture/webapp/`, and `.nojekyll` tells GitHub to serve the files without a Jekyll build.
 
 ## Run the web app locally
 
